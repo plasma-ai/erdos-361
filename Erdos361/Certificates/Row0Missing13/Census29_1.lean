@@ -1,0 +1,26 @@
+module
+
+public import Erdos361.Certificates.Row0Missing13.CensusChecker
+
+/-! # Missing-thirteen census at order 29 and target 1
+
+Generated certificate data. -/
+
+@[expose] public section
+
+namespace Erdos361.Certificates.Row0Missing13
+
+/-- Level 0 of the census at order 29 and target 1. -/
+def census29_1_0 : List Action := [
+  .cosets ]
+
+/-- The levels of the census at order 29 and target 1. -/
+def census29_1 : List (List Action) := [census29_1_0]
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+/-- The kernel check at order 29 and target 1. -/
+theorem census29_1_ok : CensusKernel.check 29 1 [] census29_1 = true := by
+  decide +kernel
+
+end Erdos361.Certificates.Row0Missing13

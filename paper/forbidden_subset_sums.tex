@@ -1,0 +1,558 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{bookmarksnumbered=true,pdftitle={Exact values for forbidden subset sums},pdfauthor={Plasma AI}}
+\usepackage[capitalise,nameinlink,noabbrev]{cleveref}
+\usepackage{xurl}
+\def\UrlBreaks{\do\_\do\/\do\.\do\-\do\:}
+\def\UrlBigBreaks{}
+\Urlmuskip=0mu
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+
+\newcommand{\leanid}[1]{\expandafter\nolinkurl\expandafter{\detokenize{#1}}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pos}[1]{\bigl(#1\bigr)_{+}}
+\newcommand{\pair}[2]{\bigl(#1,\,#2\bigr)}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\headrow}{Condition & $f_s(n)$ & $f_{1-s}(n)$\\}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.18}
+\raggedbottom
+
+\title{Exact values for forbidden subset sums}
+\author{Plasma AI}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed real $c>0$, how many integers from $1$ to $\lfloor cn\rfloor$ can we choose without obtaining $n$ as a sum of distinct chosen integers?
+We give an arithmetic formula for the maximum for all sufficiently large $n$.
+It also gives an expansion $nL_c(n)+\sqrt n\,B_c(n)+O_c(1)$ with periodic coefficients.
+The square-root term is nonzero precisely when $0<c<1/2$, $1/c$ is not an integer and the interval from $1/(\lfloor1/c\rfloor+1)$ to $c$ attains the leading density, even in a tie.
+The accompanying Lean development proves the formula and a separate finite recurrence for every input. This paper gives the tables and works out the count near one half. The threshold for the formula depends on $c$ and is not explicit.
+\end{abstract}
+
+\section{The result}\label{sec:result}
+
+For integers $n\ge1$ and $M\ge0$, let
+\[
+ F(M,n)=\max\bigl\{|A|: A\subseteq\{1,\ldots,M\},\
+                \textstyle\sum_{x\in S}x\ne n\ \text{for every }S\subseteq A\bigr\}.
+\]
+Call such a set $A$ \emph{avoiding}. Erd\H{o}s and Graham~\cite[p.~59]{EG} ask about $F(\lceil n/k\rceil-1,n)$ for fixed positive integers $k$, including how it varies with $n$. Bloom's formulation of Erd\H{o}s Problem~361~\cite{Bloom} asks about
+$f_c(n)=F(\lfloor cn\rfloor,n)$ at a fixed real cutoff $c>0$.
+
+\begin{theorem}\label{thm:main}
+For every fixed $c>0$ there is an $n_0(c)$ such that
+\[
+                         f_c(n)=D(c,n)\qquad(n\ge n_0(c)).
+\]
+For $c\ge1$, take $D(c,n)=\lfloor cn\rfloor-\lceil n/2\rceil$ and $n_0(c)=1$.
+For $0<c<1$, use the two columns in \cref{sec:lookup,sec:middle,sec:multiple}. At a fixed cutoff these use finitely many tests and arithmetic expressions, with no search over sets.
+\end{theorem}
+
+\begin{theorem}\label{thm:expansion}
+Let $L_c(n)$ be the coefficient in \cref{sec:density}. Put $k=\lfloor 1/c\rfloor$. For every fixed $c>0$,
+\begin{align}
+ f_c(n)&=nL_c(n)+\sqrt n\,B_c(n)+O_c(1), \label{eq:expansion}\\
+ B_c(n)&=
+ \begin{cases}
+ \sqrt{2(1-kc)} & \text{if } 0<c<1/2 \text{ and } L_c(n)=c-1/(k+1),\\
+ 0 & \text{otherwise}.
+ \end{cases}\nonumber
+\end{align}
+Both coefficients depend on $n$ only through its greatest common divisor with a fixed integer depending on $c$.
+\end{theorem}
+
+For example, for all sufficiently large $t$,
+\[
+ f_{12/25}(150t)=22t+1+\left\lfloor\frac{\sqrt{48t+1}-1}{2}\right\rfloor .
+\]
+Here the interval $[50t,72t]$ gives $22t+1$ elements. The remaining terms can be the first few positive integers, as long as their sum is at most $6t$. \Cref{sec:local} explains why this bound is sharp.
+
+This paper is a guide to the Lean proof. We take the leading term, the finite reduction, the stability estimate and the full table bounds from Lean. \Cref{sec:formal} names the main declarations. The formula uses exact real comparisons and floors. A separate search handles every integer endpoint and target, but gives no test for the onset of the eventual formula.
+
+\newpage
+\section{The leading coefficient and arithmetic variation}\label{sec:density}
+
+For $0<s\le1/2$ define $H_s(n)$ to be the supremum of the following scores, where $y_+=\max(y,0)$.
+\begin{align*}
+ J_d(s)&=\sum_{j=1}^{d}\pos{\min(s,j/d)-j/(d+1)} &&(d\ge1),\\
+ R_p(s)&=\frac1p\sum_{j=0}^{p-1}\pos{s-j/(p-1)}
+                                      &&(p\text{ prime},\ p\nmid n),\\
+ &\hspace{1em}s/d                     &&(d=p^e,\ p\text{ prime},\ e\ge2,\ d\nmid n).
+\end{align*}
+The formal finite reduction theorem \leanid{constructionDensities_isGreatest_lowCutoffCandidate} in \path{Erdos361/UpperBound/FullStatementBridge.lean} shows that the supremum is attained with indices at most $K_s=\lceil64\lceil64/s\rceil/s\rceil$. Set
+\[
+ L_c(n)=
+ \begin{cases}
+ H_c(n) & 0<c\le1/2,\\
+ c-1/2+H_{1-c}(n) & 1/2<c<1,\\
+ c-1/2 & c\ge1 .
+ \end{cases}
+\]
+Each score counts a construction up to bounded rounding error after multiplication by $n$.
+The constructions even allow repeated summands.
+\begin{itemize}
+\item For $J_d$, take all $m\in[1,sn]$ with $m/n\in(j/(d+1),j/d)$ for some $1\le j\le d$. A sum of $n$ would force the sum of the labels $j$ to lie strictly between $d$ and $d+1$.
+\item For $R_p$, label $m$ by $0\le j<p$ when $m\equiv-jn\pmod p$. Take $m\in[1,sn]$ above $jn/(p-1)$. A sum of $n$ would have label sum congruent to $-1\bmod p$, hence at least $p-1$. The strict inequalities then force the sum above $n$.
+\item For the last score take all multiples of $d$ through $sn$. Their sums are divisible by $d$.
+\end{itemize}
+
+\subsection{Reflection}
+Suppose $1/2<c<1$. Put $M=\lfloor cn\rfloor$, $N=n-M-1$ and $h=\lfloor n/2\rfloor$. In $[N+1,M]$ there are complementary pairs $\{x,n-x\}$ and possibly a singleton at $n/2$. Together they contribute at most $h-N$ terms. Thus an upper bound for the short prefix transfers to the long interval.
+
+For a lower bound take a construction above through $N$. Its sums with repetitions form an additive submonoid $S$ omitting $n$. From each distinct pair above $N$ meeting $S$ choose its member in $S$. From every other pair choose its larger member. Sums of chosen terms in $S$ stay in $S$. Two terms outside $S$ already exceed $n$ together, while one such term $x$ would require $n-x\in S$, contrary to the choice. Omitting the midpoint costs at most one. This proves reflection for the leading term. The exact counts need separate arguments.
+
+For $c\ge1$, exclude $n$ and again take at most one term from each distinct pair. All integers from $\lceil n/2\rceil$ to $\lfloor cn\rfloor$ except $n$ form an avoiding set, since any two distinct terms sum to more than $n$. This pairing argument of StijnC~\cite{Forum} gives the first case of \cref{thm:main}, also proved in~\cite{Beyer,Mat,Principia}.
+
+\subsection{Subsequential limits}
+For $0<c<1$ put $s=\min(c,1-c)$ and $Q=\lcm(1,\dots,K_s)$. By the library lemma \leanid{leadingCoefficient_gcd}, $L_c(n)$ depends only on $\gcd(n,Q)$, so its values recur periodically. By \leanid{Erdos361.leading_term} in \path{Solution.lean}, $f_c(n)/n-L_c(n)\to0$. Thus the values of $L_c$ are precisely the subsequential limits. Zhuang, Li, Cai and Yang~\cite{Zhuang} report the leading term for each fixed $c>0$. The Lean project in~\cite{Period} also reports $f_c(n)\ge nL_c(n)-2$ for all $c>0$ and $n\ge1$, the least period for $0<c<1$ and a limiting distribution. Davis's project~\cite{Davis} reports all limits in the outer thirds of $(0,1)$ and, in a preliminary note, on $[17/36,19/36]$.
+For odd targets \cref{sec:lookup} gives Matijasevick's limit $c/2$~\cite{Mat}. For $Q\mid n$, only the bands remain among indices at most $K_s$. Each $J_d(s)<s/2$, since $J_d(t)/t$ increases on each open band and is nonincreasing on the gaps. At the right endpoints $t=j/d$ the ratio is $(j+1)/(2(d+1))$, below $1/2$ except at $t=1$. The finite maximum is therefore below $s/2$. Reflection preserves the deficit, so $f_c(n)/n$ has no limit~\cite{Beyer,Mat,Principia}.
+
+\newpage
+\section{The two reciprocal endpoints}\label{sec:reciprocal}
+
+Let $q=q(n)=\min\{j\ge1:j\nmid n\}$. It is a prime power, since otherwise it would factor into two coprime smaller integers, both dividing $n$. Write $T_j=j(j+1)/2$ and put
+\[
+ d_k=\left\lfloor\frac{n-T_k}{k+1}\right\rfloor.
+\]
+
+\begin{theorem}[Davis's formula {\cite[Theorem~1]{Davis}}]\label{thm:davis}
+Fix $k\ge2$. For all sufficiently large $n$, both $E=\lfloor n/k\rfloor$ and $E=\lfloor(n-1)/k\rfloor$ satisfy
+\[
+ F(E,n)=
+ \begin{cases}
+ \fl{E/q}+q-2 & q\le k,\\
+ n/k-d_k+k-2 & q>k.
+ \end{cases}
+\]
+\end{theorem}
+
+For $k=1$, pairing gives $\fl{n/2}$ at both endpoints since $n$ is forbidden. For $q>k$, $k\mid n$ and the answers coincide. Both branches give leading term $n/(k\min(q,k+1))$. At $k=3$ the normalized maxima therefore tend to $1/6$ on odd targets, $1/9$ on even targets prime to three and $1/12$ on multiples of six.
+
+\subsection{Two lower bounds}
+If $q\le k$, let $a$ be the residue of $n$ in $[1,q-1]$. To the multiples of $q$ through $E$ add $a-1$ terms of residue $1$ and $q-1-a$ terms of residue $-1$, all distinct. For large $n$ there are enough representatives. The signed residue sums lie in $[a+1-q,a-1]$, so none is congruent to $a$.
+
+If $q>k$, use
+\[
+                    [1,k-1]\ \cup\ [d_k+1,n/k-1].
+\]
+All intervals of integers in this paper include both endpoints unless indicated otherwise. At most $k$ upper terms, with all the small terms, total at most $k(n/k-1)-\binom{k}{2}+T_{k-1}=n-k$. The least $k+1$ upper terms total $(k+1)d_k+T_{k+1}>n$. The intervals are disjoint and have the claimed combined size for large $n$.
+
+\subsection{Why at most \texorpdfstring{$q-2$}{q minus two} nonmultiples can be added}
+We follow the inverse method of Principia Math~\cite{Principia} and Matijasevick~\cite[Theorem~1.2]{Mat}. As suggested in~\cite[Remark~3.2]{Mat}, Lev's interval theorem~\cite{Lev} gives a linear range. Song et al.~\cite{Song} and the Omega Institute~\cite{Omega} also use it. Lean derives \leanid{lev_middle_interval} from Principia Math's \leanid{lemma2_dense} in the dense case and Lev's growth bound~\cite{Growth} otherwise. If $\{0,L\}\subseteq D\subseteq[0,L]$, $\gcd D=1$, $|D|\ge3$, $L-1<(r+1)(|D|-2)$ and $h\ge2r$ for integers $h,r\ge0$, the $h$-fold sum of $D$ contains $[rL,(h-r)L]$.
+
+Let $q\le k$ and $|A|\ge P=\fl{E/q}$. By \cref{lem:core}, a subset $B$ of size at least $P-o(P)$ avoids $n$ even with repetitions. The proof in \path{Erdos361/Exact/OffCritical.lean} uses \leanid{exists_good_core}, the version for sums of at most $8k^2$ terms. Counting multiples gives $d=\gcd B\le q$. If $d<q$, then $d\mid n$. Set $L=\max(B)/d$ and $m=|B|$. We have $L-1<(q+1)(m-1)$, since $L\le E$ and $m\ge E/q-o(E)$. Apply this bound to $D=\{0\}\cup(B/d)$ with $r=q$ and $h=8k^2$ to obtain $[qL,(8k^2-q)L]$. This contains $n/d$ since $qE\le n\le k(E+1)$ and $L\ge m$. Thus $d=q$, so $A$ misses only $o(P)$ multiples of $q$.
+
+Take a shortest subset of nonmultiples summing to $n\bmod q$, if one exists. Its partial sums, including zero, are distinct modulo $q$. Thus it has at most $q-1$ terms. Their sum $x$ satisfies
+\[
+                 P\le(n-x)/q\le k(P+1).
+\]
+Split $(n-x)/q$ into $2k$ integers differing by at most one. Each part lies between $P/(2k)-1$ and $\cl{(P+1)/2}$. Each can be written as the sum of two distinct numbers in $[1,P]$ in linearly many disjoint ways. Avoid the $o(P)$ missing indices and the at most $4k$ already used. Scaling by $q$ now completes the sum to $n$.
+
+Thus the subset sums of nonmultiples miss $n\bmod q$. Starting from $\{0\}$, each further nonmultiple with residue $v\ne0$ strictly enlarges the set of sums. Otherwise translation by $v$ preserves it, so it contains the subgroup generated by $v$, hence $n\bmod q$ since $\gcd(v,q)<q$ divides $n$. This allows at most $q-2$ increases.
+
+\newpage
+\section{From a density bound to an exact count}\label{sec:reduction}
+
+The reciprocal argument with $q>k$ illustrates the main difficulty. There may be several competing shapes with the same density. Even a loss of $o(n)$ terms can change the answer. The proof first bounds the number of missing sites in a proposed shape, then uses a finite counting argument on the original set.
+
+\subsection{Allowing repeated summands after a small loss}
+We use Alon's progression argument~\cite[Proposition~2.5]{Alon} in the form of Matijasevick's distinctification lemma~\cite[Lemma~2.2]{Mat}. See also Principia Math's inverse argument~\cite{Principia}.
+
+\begin{lemma}\label[lemma]{lem:core}
+For every avoiding set $A\subseteq[1,n]$ there is a subset $B$ with $|A\setminus B|=o(n)$, uniformly in $A$, such that the additive submonoid generated by $B$ omits $n$.
+\end{lemma}
+\begin{proof}
+Fix a positive integer $h$. Remove the terms at most $n/h$ and each term that is the midpoint of fewer than $h$ unordered pairs of distinct elements of $A$. The latter set has size at most $h r_3(n)$, where $r_3(n)$ is the largest size of a subset of $[1,n]$ with no nonconstant three-term arithmetic progression. Indeed, repeatedly keep its least remaining term and delete it and every larger endpoint of a pair centred there. This deletes at most $h$ terms at a time. The retained terms have no such progression, since its midpoint would have removed its upper endpoint.
+
+A sum of $n$ using survivors, with repetition allowed, would have at most $h$ terms. Replace two copies of a repeated term by a pair centred there whose members are both unused. At least one pair works since the pairs are disjoint and fewer than $h$ distinct values occur. The number of distinct values increases. All remaining repeated terms are still survivors, so we can continue until a subset of $A$ sums to $n$, a contradiction. For fixed $h$, Roth's theorem~\cite{Roth} gives $r_3(n)=o(n)$. Taking $h$ arbitrarily large makes the total loss $o(n)$.
+\end{proof}
+
+\subsection{What the classification proves}
+Suppose arbitrarily large counterexamples to a proposed upper bound exist. Take a sequence of them and restrict to their short prefixes as in \cref{sec:density}. Apply \cref{lem:core} to the prefixes. For the resulting monoids $S_n$ let $x_n$ be the least positive member. The competing prefixes have positive limiting density after taking a subsequence. We may form the limits
+\[
+ a=\lim x_n/n,\qquad P(t)=\lim\frac{|S_n\cap[1,tn]|}{n}\quad(0\le t\le1).
+\]
+In \path{Erdos361/UpperBound/Shared/Profile.lean} Lean takes limits along one ultrafilter directly at all real $t$. Counting sites makes $P$ nondecreasing and $1$-Lipschitz. Suppose $P(s)$ equals the limiting density of the original prefix. Its surviving subset lies in the monoid prefix, up to bounded endpoint rounding, and lost only $o(n)$ terms. By equality of densities the monoid prefix also has only $o(n)$ other terms. Thus the two prefixes differ in $o(n)$ places.
+
+For example, let $x=x_n$ and $x\le y\le n/2$. The number of positive members in $(y-x,y]$ equals the number of residue classes modulo $x$ of $S_n\cap[0,y]$. Adding copies of $x$ gives exactly one representative in this interval per occupied class. Two occupied classes cannot sum to $n\bmod x$, even if they coincide. Their representatives sum to at most $n$ and copies of $x$ would complete the sum. Thus the window contains at most $x/2$ members. Applying related inequalities to sums of windows restricts the possible scales $a$ and profiles $P$.
+
+For $q>k$ at a reciprocal, \leanid{davis_critical} in \path{ReciprocalExact.lean} gives the second branch of \cref{thm:davis}. Its proof uses \leanid{critical_shapes} to reduce a putative violation to the finite interval, multiples or mixed progression bounds. For open bands below $1/6$, \path{OuterProfile.lean} and \path{OuterStable.lean} give the site bounds for \path{OuterTableLocal.lean}. At a tie an extra progression of odd integers may occur. \path{OuterTableOdd.lean} deals with it separately. These filenames and the short Lean filenames in \cref{sec:local,sec:root,sec:lookup,sec:middle,sec:multiple} are relative to \path{Erdos361/Exact/}.
+
+The critical branch uses Kneser's theorem. The general leading-term proof also uses \href{https://doi.org/10.1112/jlms/s1-31.2.200}{Vosper's theorem} and \href{https://doi.org/10.1007/s10474-010-0026-6}{Lev's high-multiplicity sumset theorem}. See \path{README.md} for the sources of these Lean proofs.
+
+\newpage
+\section{A sharp count near one half}\label{sec:local}
+
+For $z\ge0$ put
+\[
+ \tau(z)=\max\{j\in\mathbb Z_{\ge0}:T_j\le z\}
+        =\left\lfloor\frac{\sqrt{8z+1}-1}{2}\right\rfloor .
+\]
+Davis~\cite[Theorem~2]{Davis} gives a local formula for each integer $k\ge2$, for all sufficiently large endpoints $M$ with $|n/M-k|<\varepsilon_k$ for some $\varepsilon_k>0$. When $q(n)>k$ the maximum is taken over an interval count and the applicable modular counts. In the case $z=n-kM>k$, the interval candidate is
+\[
+                     M-d_k+\tau\bigl(z+\tbinom{k}{2}-1\bigr).
+\]
+Thus the triangular correction already occurs in Davis's formula. The local theorem gives no numerical width. To obtain the explicit range below we use the stability bound at $17/36$ and count the missing sites.
+
+\begin{proposition}\label[proposition]{prop:half}
+Fix $17/36<c<19/36$. For all sufficiently large multiples of six, let $u=n/3$, $h=n/2$, $M=\fl{cn}$ and $z=\max(0,n-2M)$. Then
+\[
+                      F(M,n)=\min(M,h)-u+1+\tau(z).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $L=\tau(z)$. The set $[1,L]\cup[u,\min(M,h)]$ attains the count for large $n$. At most two distinct upper terms and all the small ones sum to at most $2\min(M,h)-1+T_L<n$, while three distinct upper terms sum to more than $n$.
+
+For the upper bound let $A$ maximize the count. Write $s=\min(c,1-c)$, $P=\min(M,n-M-1)$ and $\beta=1-2s$. Pairing above $P$ when $M\ge h$ gives
+$|A\cap[1,P]|\ge P-u+1$. The stability input \leanid{half_low_mass} in \path{HalfStability.lean} gives $|A\cap[1,u]|=o(n)$ for this prefix. Hence
+\[
+                            |(u,P]\setminus A|=o(n).
+\]
+We rely on Lean for this stability step. The profile argument in \path{HalfProfile.lean} uses the monoid bound at $s_0=17/36$ for $6\mid n$. Since the profile has mass at least $s-1/3$ at $s$ and at most $s_0-1/3$ at $s_0$, it grows at rate one between them. A further argument with pairs of windows forces zero mass through $1/3$. For the finite count, \leanid{half_stability} gives the explicit bound $72(|(u,P]\setminus A|+1)<n$ for all sufficiently large such targets.
+
+Put $E=A\cap[1,n/6]$ and $e=|E|$. Then $e=o(n)$. No sequence of chosen terms $x$ can have $x/n$ tending to a limit $\lambda\in(\beta,1/3)$. Otherwise $(n-x)/2$ would lie a linear distance from both ends of $(u,P]$. The linearly many disjoint pairs there of distinct integers summing to $n-x$ cannot all meet missing sites. Thus $\max(E\cup\{0\})\le\beta n+o(n)$, and every chosen term above $n/6$ is at least $u-o(n)$.
+
+Choose $0<\delta<s-1/3-\beta$ and put $v=\fl{(1/3+\delta)n}$. There are at most $v-u+1$ chosen terms in $(n/6,v]$. Otherwise their least member $x=u-d$ has $1\le d=o(n)$, and $[x+1,v]$ has at most $d-1$ holes. The disjoint pairs
+\[
+                 \{x+i,x+3d-i\},\qquad 1\le i<3d/2,
+\]
+all fit there eventually. There are at least $d$ pairs, so some pair completes $x$ to $n$.
+
+We finish with the prefix and pair counts of Davis~\cite[\S4]{Davis}. If $e\le L$, counting positions or complementary pairs gives at most $\min(M,h)-v$ terms above $v$, proving the claim. If $e>L$, write $r=e-L$. Then $T_e\ge z+2r-1$, since $T_{L+1}\ge z+1$ and every further increment is at least two. Sum the elements of $E$ in increasing order, stopping at the first sum $p\ge z+2r-1$. We have
+\[
+              p\le z+2r-2+\max E\le z+\beta n+o(n)<n-M-v.
+\]
+The last inequality has limiting margin $s-1/3-\beta-\delta>0$ after division by $n$.
+
+Let $w=n-p$. Then $v<w-M\le M$. Of the terms in $[w-M,M]$ at most one from each distinct pair summing to $w$ can be used. Including a possible midpoint and all sites between $v$ and $w-M$ gives at most $\fl{w/2}-v\le\min(M,h)-r-v$ terms above $v$. Adding this to $e+v-u+1$ proves the result.
+\end{proof}
+
+\newpage
+\section{Why the second term has this form}\label{sec:root}
+
+We derive \cref{thm:expansion} from the counts, indicating the role of the leading-term theorem. For fixed $c$, each entry of the tables in \cref{sec:lookup,sec:middle,sec:multiple} is a linear expression in $n$ up to $O_c(1)$, with a single kind of exception. In a lower column at $1/(k+1)<c<1/k$ the interval ending at $M=\fl{cn}$ can contribute
+\[
+ I_k(M)=M-\frac{n}{k+1}+\cl{k/2}
+                 +\tau\bigl(n-kM+\tbinom{k}{2}-1\bigr).
+\]
+Where this expression is used, $k+1$ divides $n$. Since $n-kM=(1-kc)n+O_c(1)$,
+\begin{equation}\label{eq:interval}
+         I_k(M)=\left(c-\frac1{k+1}\right)n+\sqrt{2(1-kc)n}+O_c(1).
+\end{equation}
+At a reciprocal endpoint the triangular argument stays bounded. Rounding each floor in every other count costs only $O_c(1)$, since the number of summands is bounded in terms of $c$.
+
+\subsection{Identifying the slope}
+Every sufficiently large $n$ therefore selects a count of the form $an+b\sqrt n+O_c(1)$ with $(a,b)$ in a fixed finite set. The coefficient $L_c(n)$ also has finite range. If $a\ne L_c(n)$ infinitely often, a fixed unequal pair occurs on a subsequence. Dividing by $n$ contradicts $f_c(n)/n-L_c(n)\to0$. Hence $a=L_c(n)$ eventually. This is the argument of \path{CorrectionSlope.lean}. It gives the upper bound in \eqref{eq:expansion}, since the only possible nonzero $b$ comes from \eqref{eq:interval}.
+
+\subsection{A tie cannot suppress the correction}
+It remains to prove a lower bound when $L_c(n)=c-1/(k+1)$ and $kc<1$ with $c<1/2$. No divisibility condition is needed. Let
+\[
+                 j=\tau\bigl(n-kM+\tbinom{k}{2}-1\bigr).
+\]
+For all sufficiently large $n$ the intervals $[1,j]$ and $[d_k+1,M]$ are disjoint. Their union avoids $n$. Indeed, $k$ distinct upper terms and all the small ones sum to at most
+\[
+                          kM-\binom{k}{2}+T_j\le n-1,
+\]
+whereas the least $k+1$ upper terms already sum to more than $n$. Its cardinality $M-d_k+j$ has the expansion in \eqref{eq:interval}. The witness in \path{IntervalCorrection.lean} uses $\fl{n/(k+1)}$ for $d_k$ and $\cl{(1-kc)n}-1$ as the argument of $\tau$. These bounded adjustments give the same two terms. In every other case the selected count has at least its linear part up to bounded error. This proves \cref{thm:expansion}, including ties. The corresponding arguments are in \path{SquareRootLower.lean} and \path{SquareRootBound.lean}.
+
+\subsection{A single progression}
+Suppose $0<c<1/2$ and $kc<1$. Let $J$ be the largest band score at $c$, so $J\ge c-1/(k+1)$. Among the indices up to $K_c$, take the least common multiple $Q_*$ of the primes and proper prime powers whose scores exceed $J$ before the nondivisibility test. Take the empty least common multiple to be one. Then $L_c(n)=J$ exactly when $Q_*\mid n$, since this excludes precisely the possibility of a higher score. Thus if $J=c-1/(k+1)$ the square-root term occurs on the multiples of $Q_*$. Otherwise it never occurs. See \path{CorrectionPeriod.lean}.
+
+\subsection{The size of the error}
+With $c=12/25$ and $n=150t$, \cref{prop:half} has $M=72t$, $u=50t$ and $z=6t$. It gives the example in \cref{sec:result}, so the excess over $22t$ is $\sqrt{12t}+O(1)$. In particular the $O_c(\sqrt n)$ error after just the leading term cannot in general be replaced by $o_c(\sqrt n)$. At the reflected cutoff $13/25$ on the same targets the count is exactly $25t+1$ eventually. Periodicity of the coefficients in \eqref{eq:expansion} alone does not imply periodicity of the bounded remainder. The formulas keep the floors even when $c$ is irrational.
+
+\newpage
+\section{Evaluating the exact formula}\label{sec:lookup}
+
+For $0<c<1$ put
+\[
+ s=\min(c,1-c),\quad M=\fl{sn},\quad Y=\fl{(1-s)n},\quad
+ N=n-Y-1=\cl{sn}-1,\quad C=\fl{n/2}-N .
+\]
+Each pair lists $(f_s(n),f_{1-s}(n))$. Use the first entry for $c\le1/2$ and the second for $c>1/2$. The first entry uses $M$ and the second may use $N$ or $Y$. When $sn$ is an integer, replacing $N$ by $M$ would shift the prefix by one. Write $[P]$ for $1$ when $P$ holds and $0$ otherwise. Define
+\[
+ Q_d=\pair{\fl{M/d}+d-2}{C+\fl{N/d}},\qquad
+ G_p(X)=\fl{X/p}+\fl{(X+n)/p}-\fl{n/(p-1)} .
+\]
+Recall that $q$ is the least positive nondivisor of $n$. In the tables $I_k$ means $I_k(M)$ of \cref{sec:root} and $h=\fl{n/2}$. All formulas below apply eventually at a fixed $s$.
+
+\subsection{First tests}
+\begin{enumerate}
+\item If $s=1/k$ for $k\ge2$, take the first entry from \cref{thm:davis} at $E=M$. For $k=2$ use it for both entries. For $k\ge3$, \path{ComplementExact.lean} gives
+\[
+ f_{1-1/k}(n)=
+ \begin{cases}
+ C+\fl{N/q} & q\le k,\\
+ h-n/k+1+\fl{n/(k(k+1))}+b & q>k,
+ \end{cases}
+\]
+where $b=[k+1\text{ odd and } n\bmod(k+1)\in\{1,2\}]$.
+\item Otherwise put $k=\fl{1/s}$, so $1/(k+1)<s<1/k$. If $q\le k+1$, use $Q_q$ by \path{OuterReal.lean}. Indeed $(q-1)s<1$.
+\item In every remaining row, $q\ge k+2$, so every integer through $k+1$ divides $n$. For $k\ge6$ use the table below. For $2\le k\le5$ go to \cref{sec:middle}.
+\end{enumerate}
+Davis's \href{https://github.com/1337isnot1337/solved-conjectures/blob/bb85c957b5aed5b8ac713c5df6b057b7c2a65bef/research/erdos-361/PROOF.md}{\emph{Exact forbidden subset sums at the least nondivisor}}, Theorem~1, gives both entries of $Q_q$. For some absolute $a>0$, put $\eta_E=\exp(-a(\log E)^{1/9})$. The result holds uniformly for large $E$ with $(q-1+\eta_E)E\le n\le E(\log E)^2$. Use $E=M$ on the left and $E=N$ on the right. The reflected endpoint $n-N-1$ also requires $n\ge2N+1$, automatic since $s\le1/2$. For fixed $s$ the range holds eventually when $(q-1)s<1$.
+
+If every integer through $k+3$ divides $n$, no later test needs the value of $q$.
+
+\subsection{Open bands with \texorpdfstring{$k\ge6$}{k at least six}}
+Put $r=k+1$, $V=n/r$, $U=n/(r+1)$ and $J=(k+3)/(r(r+1))$. The only row using $U$ requires $r+1\mid n$. Test all primes $p\nmid n$ with
+\[
+               k+2\le p\le
+               \begin{cases}2k+1& k\le9,\\2k-3& k\ge10.\end{cases}
+\]
+Write $\alpha_p=2(n/(p-1)-\fl{n/(p-1)})$. This is zero or one, since $(p-1)/2$ divides $n$. Take the maximum of the applicable entries in each column separately.
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Condition & First candidate & Second candidate\\
+\midrule
+$s\ge J$ & $I_k$ & $h-V+1$\\
+$s\le J$, $r+1\mid n$ & $V-U+\cl{r/2}+r-2$ & $C+V-U+1$\\
+$q\in\{k+2,k+3\}$ composite & $\fl{M/q}+q-2$ & $C+\fl{N/q}$\\
+Each prime above & $G_p(M)+(p-1)/2-\alpha_p$ & $C+G_p(N)+1-\alpha_p$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In particular both interval rows are available at $J$ if $r+1\mid n$. Their leading coefficients after removing $C$ from the second column are $s-1/r$ and $1/(r(r+1))$. They agree precisely at $J$. The other two coefficients are $s/q$ and $(2s-1/(p-1))/p$. See \path{OuterTableRows.lean} and \path{OuterTableDirect.lean}.
+
+\newpage
+\section{Open bands with \texorpdfstring{$2\le k\le5$}{k from two to five}}\label{sec:middle}
+
+Keep the first tests of \cref{sec:lookup}. In particular $q\ge k+2$. For primes with $p-1\mid n$ write
+\[
+ W_{p,j}(X)=\sum_{i=0}^{j}\left\lfloor\frac{X-i n/(p-1)}{p}\right\rfloor,\quad
+ A_{p,j}(a)=\pair{W_{p,j}(M)+a}{C+W_{p,j}(N)+1}.
+\]
+These are counts of progressions above their respective thresholds, with bounded adjustments. In particular $W_{p,1}=G_p$ under this divisibility assumption.
+
+\subsection{Between one sixth and one fifth}
+Here $k=5$. If $q=7$ use $A_{7,1}(3)$. Otherwise $420\mid n$. Take the maximum in each column over the following applicable candidates, as in \path{FifthLower.lean} and \path{FifthTable.lean}.
+\begin{center}
+\small
+\begin{tabular*}{.90\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Condition & First candidate & Second candidate\\
+\midrule
+Always & $I_5$ & $h-n/6+1$\\
+Always & $n/42+7$ & $C+n/42+1$\\
+$8\nmid n$ & $\fl{M/8}+6$ & $C+\fl{N/8}$\\
+$11\nmid n$ & $W_{11,1}(M)+5$ & $C+W_{11,1}(N)+1$\\
+$13\nmid n$ & $W_{13,2}(M)+4$ & $C+W_{13,2}(N)+1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Between one fifth and one quarter}
+Here $k=4$ and $60\mid n$. Use the first applicable line on the left to choose the parameters on the right. At the common endpoint $\ell=b$, use the special last row.
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condition & $p$ & $\ell$ & $b$\\
+\midrule
+$7\nmid n$ & $7$ & $1/5$ & $37/150$\\
+$11\nmid n$ & $11$ & $2/9$ & $19/80$\\
+$13\nmid n$ & $13$ & $41/180$ & $47/200$\\
+Otherwise & --- & $7/30$ & $7/30$\\
+\bottomrule
+\end{tabular}
+\hspace{5mm}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition & Pair of counts\\
+\midrule
+$s\le\ell,\ s<b$ & $(n/30+6,C+n/30+1)$\\
+$\ell<s<b$ & $A_{p,j}(j+2)$\\
+$s\ge b,\ s>\ell$ & $(I_4,h-n/5+1)$\\
+$s=\ell=b$ & $(I_4,h-n/5+2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $j=1$ for $p=7$ and $j=2$ otherwise. At $7/30$ when $60060\mid n$, the interval wins the first comparison but the constant count gives one more term in the second. See \path{FourthTableComplete.lean}.
+
+\subsection{Between one quarter and one half}
+Here $k=3$ or $2$, $s\ne1/3$ and $6\mid n$. If $5\nmid n$, put $\alpha=[4\nmid n]$. For $s<17/36$ use
+\[
+                    \pair{G_5(M)+2-\alpha}{C+G_5(N)+1-\alpha}.
+\]
+For $s\ge17/36$ use $(I_2,n/6+1)$. The first tests already handled $4\nmid n$ below $1/3$. These cases follow from the counts in \path{OrderFiveTable.lean} and \path{RampFiveOuter.lean}.
+
+There remain multiples of $30$. At $s=2/5$ use $(n/10+2,n/5+1)$. For all other $s$ in these two bands continue to \cref{sec:multiple}. The first test still handles $s=1/3$ and $s=1/2$.
+
+\newpage
+\section{Multiples of thirty above one quarter}\label{sec:multiple}
+
+Assume $30\mid n$, $1/4<s<1/2$ and $s\notin\{1/3,2/5\}$. Keep $C=h-N$ and $Y=n-N-1$ from \cref{sec:lookup}. A row with $W_{p,j}(Y)$ counts progressions through the full reflected cutoff.
+
+\subsection{Targets with \texorpdfstring{$420\nmid n$}{420 not dividing n}}
+For $s<2/5$ and $4\nmid n$, use $Q_4$. For $s<2/5$ and $4\mid n$ we have $7\nmid n$. The first five rows below cover that case. The last three rows apply to all targets in this subsection above $2/5$. Put $e=[s=3/7]$.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule\headrow\midrule
+$1/4<s\le31/120$ & $n/20+4$ & $C+n/20+1$\\
+$31/120<s<19/60$ & $W_{7,1}(M)+3$ & $C+W_{7,1}(N)+1$\\
+$19/60\le s<1/3$ & $I_3$ & $n/4+1$\\
+$1/3<s\le13/36$ & $n/12+3$ & $C+n/12+2$\\
+$13/36<s<2/5$ & $W_{7,2}(M)+2$ & $C+W_{7,2}(N)+1$\\
+\midrule
+$7\nmid n,\ 2/5<s<11/24$ & $W_{7,2}(M)+2$ & $C+W_{7,2}(N)+1$\\
+$7\mid n,\ 2/5<s<4/9$ & $\fl{M/4}+2+e$ & $C+\fl{N/4}+e$\\
+Remaining $s>2/5$ & $I_2$ & $n/6+1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+At $3/7$ on multiples of $210$ outside the multiples of $420$, both entries gain one term over $Q_4$. See \path{EarlyTable.lean}, \path{ThirdBridge.lean} and \path{MiddleTable.lean}.
+
+\subsection{Multiples of 420 below one third}
+For $1/4<s\le3/10$, put $d=\cl{3n/56}$, $a=[s=79/280\text{ and }8\mid n]$ and
+\[
+ b=\begin{cases}83/280&11\nmid n,\\921/3080&11\mid n.\end{cases}
+ \qquad
+ X=\begin{cases}\fl{3n/56}+7&s=921/3080,\\ d+4&\text{otherwise}.\end{cases}
+\]
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule\headrow\midrule
+$1/4<s<79/280$ & $n/20+4$ & $C+n/20+1$\\
+$79/280\le s<2/7$ & $M-\fl{13n/56}+8$ & $\cl{15n/56}+1+a$\\
+$s=2/7$ & $M-\fl{13n/56}+4$ & $\cl{15n/56}+1$\\
+$2/7<s\le b$ & $X$ & $C+d+1$\\
+$11\nmid n,\ b<s<3/10$ & $W_{11,2}(M)+4$ & $W_{11,7}(Y)+4$\\
+$11\mid n,\ b<s<3/10$ & $M-27n/110+7$ & $14n/55+1$\\
+$s=3/10$ & $\fl{(3n+280)/55}$ & $\fl{(14n+85)/55}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For $3/10<s<1/3$ use the first applicable row. In the third row $4620\mid n$. Put $e'=[(n/4620)\bmod39\in\{31,34\}]$ there. See \path{EarlyMultiple.lean}, \path{ThirdRange.lean}, \path{ThirdSides.lean} and \path{TenSideRealBounds.lean}.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule\headrow\midrule
+$11\nmid n,\ s<43/140$ & $W_{11,3}(M)+3$ & $W_{11,6}(Y)+4$\\
+$11\nmid n,\ s\ge43/140$ & $I_3$ & $n/4+1$\\
+$s=11/36$ & $I_3$ & $n/4+1+e'$\\
+$s>11/36$ & $I_3$ & $n/4+1$\\
+$13\nmid n,\ s\le133/440$ & $3n/55+5$ & $C+3n/55+1$\\
+$13\nmid n,\ s>133/440$ & $W_{13,3}(M)+4$ & $W_{13,8}(Y)+5$\\
+$13\mid n,\ s<67/220$ & $3n/55+5$ & $C+3n/55+1$\\
+$13\mid n,\ s\ge67/220$ & $I_3$ & $n/4+1+[s=67/220]$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\subsection{Multiples of 420 above one third}
+
+For $1/3<s<2/5$ there is a transition from a constant short count to one growing by one per site. An intermediate progression count occurs when $11\nmid n$. The two floor cutoffs give the following values by \path{ThirdRange.lean} and \path{EighthTable.lean}.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule\headrow\midrule
+$11\mid n,\ s<23/60$ & $n/12+3$ & $C+n/12+2$\\
+$11\mid n,\ s=23/60$ & $n/12+5$ & $n/5+3$\\
+$11\mid n,\ 23/60<s<2/5$ & $M-3n/10+5$ & $n/5+1$\\
+\midrule
+$11\nmid n,\ s\le91/240$ & $n/12+3$ & $C+n/12+2$\\
+$11\nmid n,\ 91/240<s<27/70$ & $W_{11,3}(M)+3$ & $W_{11,6}(Y)+4$\\
+$11\nmid n,\ 27/70\le s<2/5$ & $M-3n/10+5$ & $n/5+1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The separate case $s=2/5$ in \cref{sec:middle} follows from \path{MiddleClosed.lean}. For $2/5<s\le3/7$ use the next table, from \path{FifthsBridgeTable.lean} and \path{MiddleTable.lean}. At $3/7$ the last row applies whether or not $11\mid n$. Its first count is one less than the extension of $M-9n/28+4$ to the endpoint.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule\headrow\midrule
+$11\mid n,\ s<59/140$ & $n/10+2$ & $C+n/10+1$\\
+$11\mid n,\ 59/140\le s<3/7$ & $M-9n/28+4$ & $5n/28+2$\\
+\midrule
+$11\nmid n,\ s\le21/50$ & $n/10+2$ & $C+n/10+1$\\
+$11\nmid n,\ 21/50<s<71/168$ & $W_{11,4}(M)+3$ & $W_{11,5}(Y)+3$\\
+$11\nmid n,\ 71/168\le s<3/7$ & $M-9n/28+4$ & $5n/28+2$\\
+\midrule
+$s=3/7$ & $3n/28+3$ & $5n/28+2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Finally, for $3/7<s<1/2$ use \path{FinalSwitchLower.lean}, \path{MiddleAll.lean} and \path{CentralTable.lean}.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule\headrow\midrule
+$11\mid n,\ s<37/84$ & $3n/28+3$ & $C+3n/28+2$\\
+$11\mid n,\ s=37/84$ & $I_2$ & $n/6+3$\\
+$11\mid n,\ 37/84<s<4/9$ & $I_2$ & $n/6+1$\\
+\midrule
+$11\nmid n,\ s\le61/140$ & $3n/28+3$ & $C+3n/28+2$\\
+$11\nmid n,\ 61/140<s<4/9$ & $W_{11,4}(M)+3$ & $W_{11,5}(Y)+3$\\
+\midrule
+$4/9\le s<1/2$ & $I_2$ & $n/6+1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Example at a transition}
+Take $n=4620w$ and $s=37/84$. The integer $sn$ is $2035w$, so $M=2035w$, $Y=2585w$ and $N=2035w-1$. The first count is
+\[
+                  I_2=495w+1+\tau(550w).
+\]
+It eventually exceeds $3n/28+3=495w+3$. In the reflected column $C=275w+1$, giving $C+3n/28+2=770w+3$. This beats $n/6+1$ by two terms. Thus at a single cutoff the two columns can select different constructions, despite the reflection rule for the leading coefficient.
+
+\newpage
+\section{Formal proof and provenance}\label{sec:formal}
+
+\subsection{Connection to the tables}
+In \path{Challenge.lean}, \leanid{Erdos361.Counts.directValue} tests the cutoff first for $D(c,n)$. Some tables group rows by divisibility. In \path{Solution.lean}, \leanid{Erdos361.Counts.directValue_eq} identifies the count with \leanid{Erdos361.Reciprocal.directValue} by \leanid{rfl}. In \path{Erdos361/Exact/DirectFormula.lean}, \leanid{Erdos361.Reciprocal.direct_formula} gives the eventual formula and square-root bound. It uses \leanid{sixth_direct_real} on $[1/6,5/6]$ and \leanid{outer_direct_of_bands} elsewhere in $(0,1)$. For $c\ge1$, \leanid{maximumSizeReal_eq_of_one_le} gives $n_0=1$. At fixed $c$ finitely many cases give a common threshold.
+
+The fourteen comparison targets include \leanid{Erdos361.eventual_exact}, \leanid{Erdos361.square_root_bound} and \leanid{Erdos361.reciprocal_exact}. The last uses \leanid{Erdos361.Reciprocal.davis_exact} for both endpoints. See \path{blueprint/counts.md} for the rows and \path{blueprint/exact.md} and \path{blueprint/proof.md} for proof guides.
+
+For every $c>0$ and $n\ge0$, \leanid{Erdos361.all_targets} identifies the maximum with \leanid{Erdos361.Exact.finiteMaximum} at $M=\fl{cn}$. For any integer $M\ge0$ the search in \path{Erdos361/Exact/ExactSearch.lean} starts with count zero and reachable sums $S=\{0\}$. For $x=M,\dots,1$ either skip $x$ or increase the count by one and replace $S$ by $S\cup((x+S)\cap[0,n])$. This covers all subsets. A branch with $n\in S$ returns zero, since the sum persists. The largest surviving count gives $F(M,n)$ for $n>0$. For $n=0$ the empty sum forces an immediate return of zero.
+
+\subsection{Related work}
+Alon~\cite{Alon} found the leading term for even $n$ at $c=1/2$. The forum~\cite{Forum} discusses constructions, pairing and periodicity. Principia Math~\cite{Principia}, Beyer de Ryke~\cite{Beyer} and Matijasevick~\cite{Mat} proved nonconvergence for $0<c<1$. Matijasevick obtained the upper limit and limits for certain least nondivisors. Henriksson~\cite{Henriksson} gave a recurrence and proposed a variational description and periodic approximations. ChanTinPing~\cite{Chan} reports both extremal limits. Cinna Davis's project~\cite{Davis}, which credits OpenAI Codex, gives \cref{thm:davis}. We make no priority claim.
+
+Plasma AI developed the proofs with AI systems under human direction. See \path{formalization.yaml} for credits, sources and licenses. This paper has not been refereed.
+
+\begingroup\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\bibitem{Alon} N. Alon. \href{https://doi.org/10.1016/0022-314X(87)90061-8}{Subset sums}. \emph{J. Number Theory} \textbf{27} (1987), 196--205.
+\bibitem{Beyer} B. Beyer de Ryke. \href{https://drive.google.com/file/d/1ltZiJN3Z4CFcrjWuLHKrxjBtLqAvq4pA/view}{Arithmetic Oscillations in a Prescribed Subset-Sum Problem of Erd\H{o}s and Graham}. Manuscript, 2026.
+\bibitem{Bloom} T. F. Bloom. \href{https://www.erdosproblems.com/361}{Erd\H{o}s Problem 361}. Erd\H{o}s Problems.
+\bibitem{Chan} ChanTinPing. \href{https://github.com/ChanTinPing/Erdos-361/blob/a38a1eef97dee85f04db2d99a90a4cf3857c71c7/README.md}{Erd\H{o}s \#361: exact lower and upper limits}. Project and formalization, 2026.
+\bibitem{Davis} C. Davis's project. \href{https://itsdavis.com/solved-conjectures/results/erdos-361-critical/}{Erd\H{o}s--Graham's integer cutoffs for forbidden subset sums}. \href{https://github.com/1337isnot1337/solved-conjectures/blob/d169ea9ce6420e28ffe3ad8ca42cd1f5d04a047f/results/erdos-361-critical/PROOF.md\#1-exact-results}{Forbidden subset sums at the integer cutoffs}, Theorems~1 and~2. \href{https://github.com/1337isnot1337/solved-conjectures/blob/86f4fb87988c3907be613a694232cce757c225b7/research/erdos-361-critical/CENTRAL.md}{All cutoffs when five does not divide the target}, 2026.
+\bibitem{EG} P. Erd\H{o}s and R. L. Graham. \href{https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf\#page=55}{\emph{Old and New Problems and Results in Combinatorial Number Theory}}. Monographies de L'Enseignement Math\'ematique \textbf{28}, Universit\'e de Gen\`eve, 1980.
+\bibitem{Forum} Adenwalla and StijnC. \href{https://www.erdosproblems.com/forum/thread/361}{Discussion of Erd\H{o}s Problem 361}. October 2025.
+\bibitem{Henriksson} A. Henriksson. \href{https://github.com/adkn-ox/erdos-number-theory-preprints/blob/219df9cc8dd0cfd1461c825643b48ac1f3aa37dc/erdos-361/Erdos-361-forbidden-subset-sums.pdf}{Forbidden subset sums and periodic approximation}. Preprint, version 1.1, 2026.
+\bibitem{Growth} V. F. Lev. \href{https://doi.org/10.1006/jnth.1996.0065}{Structure theorem for multiple addition and the Frobenius problem}. \emph{J. Number Theory} \textbf{58} (1996), 79--88. \href{https://doi.org/10.1006/jnth.1997.2128}{Addendum}, \textbf{65} (1997), 96--100.
+\bibitem{Lev} V. F. Lev. \href{https://doi.org/10.1006/jnth.1997.2012}{Optimal representations by sumsets and subset sums}. \emph{J. Number Theory} \textbf{62} (1997), 127--143.
+\bibitem{Mat} M. Matijasevick. Forbidden subset sums in a linear range: an inverse theorem and the Erd\H{o}s--Graham irregularity problem. \href{https://arxiv.org/abs/2611.17205v1}{arXiv:2611.17205v1}, 2026.
+\bibitem{Omega} The Omega Institute. \href{https://github.com/the-omega-institute/trureturing/blob/08a5a4753f63963d18d15e112a5f0da4fec15187/Library/ArithUnits/matijasevick2026forbiddensubsets.md}{The range in the forbidden-subset-sum inverse theorem}. 2026.
+\bibitem{Principia} Principia Math. \href{https://github.com/antoshashakov/Principia-Math-Solutions/tree/6d61f02a0d19dccb6aa65289d189d4203a055f72/erdos361}{Lean formalization of Erd\H{o}s Problem 361} and \href{https://github.com/antoshashakov/Principia-Math-Solutions/blob/6d61f02a0d19dccb6aa65289d189d4203a055f72/erdos361/basile7_1/basile7_1.tex}{An inverse zero-sum theorem for dense subsets of an interval}. 2026.
+\bibitem{Roth} K. F. Roth. \href{https://doi.org/10.1112/jlms/s1-28.1.104}{On certain sets of integers}. \emph{J. London Math. Soc.} \textbf{28} (1953), 104--109.
+\bibitem{Song} M. Song, A. Song, A. Song, J. Fan, A. Hu and Y. Tu. \href{https://doi.org/10.5281/zenodo.24368074}{A linear range improvement for the forbidden subset sum inverse theorem and limits in prescribed residue classes} (in Chinese). Zenodo, 2026.
+\bibitem{Zhuang} Z. Zhuang, S. Li, H. Cai and X. Yang. \href{https://github.com/dyzz/erdos-361/releases/tag/v1.0.0}{An asymptotic formula for sets avoiding a prescribed subset sum}. Lean release v1.0.0, 2026.
+\bibitem{Period} \href{https://github.com/daizisheng/erdos-361/blob/2f35df02900c07b2cadf7697d6a34383d18d592c/README.md}{Erd\H{o}s Problem \#361, Lean 4 formalization}. GitHub repository of \texttt{daizisheng}, 2026.
+\end{thebibliography}
+\endgroup
+
+\end{document}

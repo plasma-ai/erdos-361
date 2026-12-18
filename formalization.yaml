@@ -1,0 +1,725 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 361: exact values for forbidden subset sums"
+  description: >-
+    A Lean proof of an exact formula for f_c(n) for every fixed real
+    c > 0 and all sufficiently large positive integers n. Here f_c(n) is
+    the largest size of a subset of {1, …, floor(cn)} with no subset
+    summing to n. The formula uses arithmetic tests and counts. Its
+    threshold is not explicit for general c. A separate finite search
+    gives the maximum for each positive n. At n = 0 the empty subset
+    sums to zero, so no set qualifies. The Lean definition gives
+    f_c(0) = 0 for this empty family. Lean also proves that
+    f_c(n) = n·L_c(n) + R_c(n) + O_c(1), with a periodic coefficient
+    L_c(n) and an explicit square-root correction R_c(n). The values of
+    L_c(n) are exactly the subsequential limits of f_c(n)/n. For 0 < c < 1
+    the normalized maximum has no limit. For c ≥ 1 the exact maximum is
+    floor(cn) − ceil(n/2) for every n > 0. For each fixed positive integer k,
+    Lean proves eventual exact formulas for both the strict and inclusive
+    cutoffs at n/k.
+  authors: ["Ryan Pettry"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Ryan Pettry"]
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11B75"]
+
+sources:
+  - title: "Erdős Problem #361"
+    authors: ["Thomas F. Bloom"]
+    id: "https://www.erdosproblems.com/361"
+    relationship: "background"
+    note: >-
+      Accessed 2026-12-15. Bloom's catalog entry supplies the problem number
+      and statement.
+  - title: "Old and New Problems and Results in Combinatorial Number Theory"
+    authors: ["P. Erdős", "R. L. Graham"]
+    id: "https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=55"
+    type: "book"
+    relationship: "background"
+    note: >-
+      Monographies de L'Enseignement Mathématique 28, Université de Genève
+      (1980), p. 59, MR0592420. The book asks about positive integers
+      strictly below n/k for fixed k. Bloom's version uses an inclusive
+      cutoff floor(cn) for real c > 0.
+  - title: "Subset sums"
+    authors: ["N. Alon"]
+    id: "https://doi.org/10.1016/0022-314X(87)90061-8"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Number Theory 27 (1987), 196–205. The largest subset of {1, …, N}
+      with no subset summing to 2N has (1/3 + o(1))N elements, so
+      f_{1/2}(n)/n → 1/6 along even n. The good-core step in the reciprocal
+      upper bound goes back to its proof of Proposition 2.5.
+  - title: "Erdős Problem #361 discussion thread"
+    authors: ["StijnC", "Adenwalla"]
+    id: "https://www.erdosproblems.com/forum/thread/361"
+    type: "web discussion"
+    relationship: "background"
+    note: >-
+      In October 2025, Adenwalla gave lower-bound constructions from the
+      multiples of the least prime not dividing n and from intervals. On
+      October 9, StijnC gave the pairing argument for c ≥ 1 and suggested
+      periodic dependence on n.
+  - title: "Proof claim for Erdős Problem #361"
+    authors: ["Principia Math"]
+    id: "https://www.erdosproblems.com/forum/thread/361/proof-claims#proof-claim-124"
+    type: "web discussion"
+    relationship: "background"
+    note: >-
+      Submitted 2026-07-23, with a Lean formalization. Claims that f_c(n)/n
+      does not converge for any 0 < c < 1 and that
+      f_c(n) = floor(cn) − ceil(n/2) for c ≥ 1.
+  - title: "Arithmetic Oscillations in a Prescribed Subset-Sum Problem of Erdős and Graham"
+    authors: ["Basile Beyer de Ryke"]
+    id: "https://drive.google.com/file/d/1ltZiJN3Z4CFcrjWuLHKrxjBtLqAvq4pA/view"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Manuscript announced on 2026-07-25. Theorem 1.2 and Section 6 give
+      periodic upper bounds and exact limits along selected arithmetic
+      classes. Corollary 1.3 gives a periodic upper bound. The paper also
+      proves nonconvergence for 0 < c < 1, arbitrarily many distinct limit
+      values for suitable reciprocal cutoffs, and the exact formula for c ≥ 1.
+  - title: "An inverse zero-sum theorem for dense subsets of an interval"
+    authors: ["Principia Math"]
+    id: "https://github.com/antoshashakov/Principia-Math-Solutions/blob/6d61f02a0d19dccb6aa65289d189d4203a055f72/erdos361/basile7_1/basile7_1.tex"
+    type: "other"
+    relationship: "adapts"
+    note: >-
+      Committed 2026-08-07. Not refereed. Claims that for s ≥ 1, 0 < x ≤ 1,
+      ε > 0 and large T, every subset of {1, …, floor(xT)} with more than
+      (x/q + ε)T elements has a subset summing to sT, where q is the least
+      positive integer not dividing s. It credits the question to Basile
+      Beyer de Ryke. At c = 1/k this gives the reciprocal upper bound here
+      when lcm(1, …, r − 1) ≤ k, where r = min(q(n), k + 1). The reciprocal
+      upper bound follows its steps (good core, gcd normalization, covering,
+      distinct summands). The covering step uses Principia Math's
+      lemma2_dense in the dense case and Lev's growth bound otherwise.
+  - title: "Forbidden subset sums in a linear range: an inverse theorem and the Erdős-Graham irregularity problem"
+    authors: ["Mateo Matijasevick"]
+    id: "arXiv:2611.17205v1"
+    type: "paper"
+    relationship: "adapts"
+    note: >-
+      Submitted 2026-11-12. Proves the exact formula for c ≥ 1 and, for
+      0 < c < 1, that the upper limit of f_c(n)/n is c/2, attained along odd
+      n, and finds the limit of f_c(n)/n along the integers n whose least
+      non-divisor is q with 2^(q−2) min(c, 1 − c) ≤ 1. The paper proves
+      nonconvergence for 0 < c < 1. At c = 1/k its Theorem 1.2 gives the
+      reciprocal upper bound here when 2^(r−2) ≤ k, where
+      r = min(q(n), k + 1). Its Lemma 2.2 (distinctification) follows Alon's
+      argument for Proposition 2.5 of Subset sums. Its Remark 3.2 suggests
+      that Lev's sumset theorem might give a threshold linear in q.
+  - title: "禁用子集和逆定理的线性范围改进及指定同余类极限"
+    authors: ["宋敏", "宋瑷成", "宋奥菲", "范钧睿", "胡安", "涂源"]
+    id: "https://doi.org/10.5281/zenodo.24368074"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      The preprint by Song and coauthors uses Lev's sumset estimates to
+      replace 2^(q−2) by q − 1 in Matijasevick's inverse theorem.
+  - title: "The range in the forbidden-subset-sum inverse theorem"
+    authors: ["The Omega Institute"]
+    id: "https://github.com/the-omega-institute/trureturing/blob/08a5a4753f63963d18d15e112a5f0da4fec15187/Library/ArithUnits/matijasevick2026forbiddensubsets.md"
+    type: "other"
+    relationship: "background"
+    note: >-
+      This note also uses Lev's interval theorem to obtain the linear
+      condition (q − 1)·E ≤ sT for subsets of {1, …, E} and target sT,
+      where q is the least positive integer not dividing s.
+  - title: "Forbidden subset sums and periodic approximation"
+    authors: ["Adam Henriksson"]
+    id: "https://github.com/adkn-ox/erdos-number-theory-preprints/blob/219df9cc8dd0cfd1461c825643b48ac1f3aa37dc/erdos-361/Erdos-361-forbidden-subset-sums.pdf"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Version 1.1 of this AI-assisted preprint gives a finite recurrence
+      and proposes a variational formula for the leading term at 0 < c < 1.
+      It states the approximation by gcd classes to any prescribed accuracy,
+      with an existential period and threshold. The preprint calls for
+      independent review. Plasma AI's proof gives computable bounds for
+      that approximation and a finite maximum for the leading coefficient.
+  - title: "Erdős #361: exact lower and upper limits"
+    authors: ["ChanTinPing"]
+    id: "https://github.com/ChanTinPing/Erdos-361/blob/a38a1eef97dee85f04db2d99a90a4cf3857c71c7/README.md"
+    type: "other"
+    relationship: "background"
+    note: >-
+      This project reports both extremal limits for every c > 0. The
+      accompanying manuscript gives a piecewise formula for the lower
+      limit. The upper limit is Matijasevick's.
+  - title: "Erdős–Graham’s integer cutoffs for forbidden subset sums"
+    authors: ["Cinna Davis's project"]
+    id: "https://itsdavis.com/solved-conjectures/results/erdos-361-critical/"
+    type: "other"
+    location: "https://github.com/1337isnot1337/solved-conjectures/blob/d169ea9ce6420e28ffe3ad8ca42cd1f5d04a047f/results/erdos-361-critical/PROOF.md#1-exact-results"
+    relationship: "adapts"
+    note: >-
+      The linked proof is titled “Forbidden subset sums at the integer
+      cutoffs”. Its Theorem 1 supplies both endpoint formulas in
+      Erdos361.reciprocal_exact for k ≥ 2. Pairing gives the case k = 1.
+      For q(n) > k the formal proof uses Lev's growth estimate and Kneser's
+      theorem in place of Jin's inverse theorem. Theorem 2 gives a uniform
+      formula in a neighborhood of each reciprocal 1/k for k ≥ 2. For a
+      sufficiently large integer endpoint M it assumes |n/M − k| < ε_k
+      for some fixed ε_k > 0. If q(n) > k and z = n − kM > k, its interval
+      candidate includes the largest integer j ≥ 0 with triangular number
+      j(j + 1)/2 < z + k(k − 1)/2. The selected Lean theorem eventual_exact
+      fixes c and uses M = floor(cn). It makes no uniformity claim over
+      such a neighborhood. Davis's project also reports a classification
+      of the subsequential limits for 0 < c ≤ 1/3 and 2/3 ≤ c < 1. It
+      credits the argument to OpenAI Codex and reports no independent review.
+  - title: "Exact forbidden subset sums at the least nondivisor"
+    authors: ["Cinna Davis's project"]
+    id: "https://github.com/1337isnot1337/solved-conjectures/blob/bb85c957b5aed5b8ac713c5df6b057b7c2a65bef/research/erdos-361/PROOF.md"
+    type: "other"
+    relationship: "background"
+    note: >-
+      Theorem 1 gives the maximum for a uniform range of integer endpoints,
+      including a complementary formula when the target is at least twice
+      the endpoint plus one. Its range includes both columns of the multiples
+      row for every fixed s satisfying (q − 1)s < 1 and large targets.
+  - title: "All cutoffs when five does not divide the target"
+    authors: ["Cinna Davis's project"]
+    id: "https://github.com/1337isnot1337/solved-conjectures/blob/86f4fb87988c3907be613a694232cce757c225b7/research/erdos-361-critical/CENTRAL.md"
+    type: "other"
+    relationship: "background"
+    note: >-
+      This research note reports a classification of subsequential limits
+      on the interval [17/36, 19/36] and bounds covering further classes.
+  - title: "An asymptotic formula for sets avoiding a prescribed subset sum"
+    authors: ["Zhong Zhuang", "Shisheng Li", "Haijiao Cai", "Xicheng Yang"]
+    id: "https://github.com/dyzz/erdos-361/releases/tag/v1.0.0"
+    type: "other"
+    relationship: "background"
+    note: >-
+      This release selects the first-order asymptotic at every fixed
+      positive real cutoff. Its coefficient agrees with the one here.
+      The term s/q(n) is provided by a proper prime power when q(n)
+      is composite and bounded by the ramp for q(n) when q(n) is prime.
+  - title: "Optimal representations by sumsets and subset sums"
+    authors: ["Vsevolod F. Lev"]
+    id: "https://doi.org/10.1006/jnth.1997.2012"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Number Theory 62 (1997), 127–143. The sumset theorem gives the
+      middle interval used by the reciprocal upper bound (lev_middle_interval).
+      The Lean proof derives this form using lemma2_dense and lev_growth.
+  - title: "Structure theorem for multiple addition and the Frobenius problem"
+    authors: ["Vsevolod F. Lev"]
+    id: "https://doi.org/10.1006/jnth.1996.0065"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Number Theory 58 (1996), 79–88. The one-step growth bound for
+      repeated sums (lev_growth), with the addendum below.
+  - title: "Addendum to “Structure theorem for multiple addition”"
+    authors: ["Vsevolod F. Lev"]
+    id: "https://doi.org/10.1006/jnth.1997.2128"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Number Theory 65 (1997), 96–100. Addendum to the paper above,
+      cited with it for the one-step growth bound (lev_growth).
+  - title: "Consecutive integers in high-multiplicity sumsets"
+    authors: ["Vsevolod F. Lev"]
+    id: "https://doi.org/10.1007/s10474-010-0026-6"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Acta Math. Hungar. 129 (2010), 245–253. Theorem 2 of arXiv:0806.4580
+      gives the interval bound proved in Erdos361/UpperBound/LevInterval.lean.
+      The vendored OpenMathAgents modules include Theorems 4 and 5.
+  - title: "The Critical Pairs of Subsets of a Group of Prime Order"
+    authors: ["A. G. Vosper"]
+    id: "https://doi.org/10.1112/jlms/s1-31.2.200"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. London Math. Soc. 31 (1956), 200–205. The upper bound uses
+      Vosper's theorem for a set C in ℤ/pℤ of size at least two whose
+      sumset C + C has size 2|C| − 1 ≤ p − 2, with p prime.
+  - title: "Lean modules from Principia Math's Erdős 361 formalization"
+    authors: ["Principia Math"]
+    id: "https://github.com/antoshashakov/Principia-Math-Solutions/tree/6d61f02a0d19dccb6aa65289d189d4203a055f72/erdos361"
+    type: "other"
+    relationship: "other"
+    note: >-
+      BasileCovering.lean and BasileGreedy.lean, committed by
+      ChristianKudeba on 2026-07-28. Excerpts are vendored as Covering.lean
+      and GoodCore.lean under vendor/matijasevick/Matijasevick361, taken
+      from the copies in Matijasevick's repository. They supply the dense
+      covering case (lemma2_dense) and the Roth estimate (roth_small_nat).
+    license: "Apache-2.0"
+  - title: "Lean excerpt from Matijasevick's Erdős 361 formalization"
+    authors: ["Mateo Matijasevick"]
+    id: "https://github.com/matejasevick/erdos361/tree/27f45e7f84894993c1471e952608319aebc53eee"
+    type: "other"
+    relationship: "other"
+    note: >-
+      Asymptotics.lean, vendored in part under
+      vendor/matijasevick/Matijasevick361. The excerpt supplies the
+      fresh-pair estimate goodcoreM_fresh_pair. Matijasevick's MIT-licensed
+      changes generalize good_fresh_pair using code from Principia Math's
+      BasileGlue.lean under Apache-2.0.
+    license: "MIT"
+  - title: "A combinatorial proof of the Removal Lemma for Groups"
+    authors: ["D. Král'", "O. Serra", "L. Vena"]
+    id: "https://doi.org/10.1016/j.jcta.2008.12.003"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Combin. Theory Ser. A 116 (2009), 971–978; arXiv:0804.4847. The
+      repair step encodes a zero-sum tuple by cycles in a layered graph, as
+      in this paper. The Lean project proves the instance it uses.
+  - title: "Periodicity of non-central integral arrangements modulo positive integers"
+    authors: ["H. Kamiya", "A. Takemura", "H. Terao"]
+    id: "https://doi.org/10.1007/s00026-011-0105-6"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Ann. Comb. 15 (2011), 449–464; arXiv:0803.2755. Establishes the kind
+      of gcd periodicity of affine congruence counts that the table
+      construction uses. The Lean project proves the instance it uses.
+  - title: "Formal Conjectures: ErdosProblems/361.lean"
+    authors: ["The Formal Conjectures Authors"]
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/3fa745850e48108a793e2fd06e1e5560650a1a50/FormalConjectures/ErdosProblems/361.lean"
+    relationship: "background"
+    note: >-
+      At commit 3fa745850e48108a793e2fd06e1e5560650a1a50, erdos_361 asks for
+      the exact function subsetSumAvoidanceNumber c.
+      scripts/StatementCheck.lean copies the three definitions and the
+      decidability instance verbatim into the StatementCheck namespace,
+      omitting the docstrings. It proves that subsetSumAvoidanceNumber c n
+      equals maximumSizeReal c n for every c and n. The theorem
+      StatementCheck.erdos_361 uses all_targets to give the entire
+      function by finite search. The script also transfers the
+      eventual exact formula, square-root estimate, limiting profile,
+      leading term, classification of subsequential limits, nonconvergence
+      for 0 < c < 1 and pairing formula for c ≥ 1 to the upstream
+      definition. It also checks the least gcd period of the coefficient.
+    license: "Apache-2.0"
+  - title: "The leading term for forbidden subset sums (blueprint)"
+    authors: ["Plasma AI"]
+    id: "https://github.com/plasma-ai/erdos-361/blob/main/blueprint/proof.md"
+    type: "other"
+    relationship: "other"
+    note: >-
+      Plasma AI's proof outline in blueprint/proof.md explains the explicit
+      coefficient for every positive cutoff and identifies the Lean modules
+      and declarations for each step. Not refereed.
+  - title: "The eventual exact formula and the square-root correction"
+    authors: ["Plasma AI"]
+    id: "https://github.com/plasma-ai/erdos-361"
+    location: "blueprint/exact.md"
+    type: "other"
+    relationship: "other"
+    note: >-
+      The blueprint explains the proof of the exact maximum and the
+      bounded remainder. The arithmetic tables in blueprint/counts.md
+      give the counts for the two cutoffs. Plasma AI makes no claim
+      of priority.
+  - title: "Exact values for forbidden subset sums"
+    authors: ["Plasma AI"]
+    id: "https://github.com/plasma-ai/erdos-361"
+    location: "paper/forbidden_subset_sums.pdf"
+    type: "paper"
+    relationship: "other"
+    note: >-
+      The unrefereed companion paper describes the results and the
+      argument formalized in Lean.
+
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/08673a086d873c7356819d670227d6bc3c7516d8/proofs/Erdos360.erdos_360.R1.H4.R1.H3.lean"
+    relationship: "adapts"
+    note: >-
+      Three modules in vendor/open-math-agents adapt the Kneser and Lev
+      sumset lemmas from an Apache-2.0 proof contributed by green-notes
+      to Left to Solve's open-math-agents project.
+  - id: "https://github.com/mattppal/vosper-theorem/tree/ffae7d877258df38fb661d6d2bc2ea8295f02b93"
+    relationship: "adapts"
+    note: >-
+      Six Apache-2.0 modules from Matt Palmer's formalization supply Vosper's
+      theorem. vendor/vosper-theorem records their provenance and changes.
+  - id: "https://github.com/YaelDillies/misc-yd/tree/f2f1d413b681dfd7a0f0e8481aee3ab7e0bae7ba/MiscYD/AddCombi/Kneser"
+    relationship: "adapts"
+    note: >-
+      Kneser's addition theorem by Mantas Bakšys and Yaël Dillies, under
+      Apache-2.0, vendored under vendor/misc-yd/MiscYD/AddCombi/Kneser.
+      Kneser.lean and MulStab.lean are unchanged copies. Kneser.lean's
+      Finset.add_kneser supplies the sumset growth step for reciprocal
+      cutoffs.
+  - id: "https://github.com/plasma-ai/erdos-1017/tree/cdac1d10ae8d69428ce17f9762e1f83303615a78"
+    relationship: "adapts"
+    note: >-
+      Erdos361/RegularPairRectangle.lean adapts the finset estimates of
+      Erdos1017/IntegerTransfer/RegularPairDiscrepancy.lean and
+      RegularPairDegrees.lean, and Erdos361/CycleRemovalCleaning.lean adapts
+      Erdos1017/IntegerTransfer/FixedDensityCleaning.lean, at commit
+      cdac1d10ae8d69428ce17f9762e1f83303615a78.
+  - id: "https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/Combinatorics/SimpleGraph/Triangle/Removal.lean"
+    relationship: "adapts"
+    note: >-
+      Erdos361/CycleRemovalCleaning.lean adapts the part-size estimate of
+      Mathlib's triangle-removal proof by Yaël Dillies and Bhavik Mehta and
+      keeps its copyright header.
+  - id: "https://github.com/matejasevick/erdos361/tree/27f45e7f84894993c1471e952608319aebc53eee"
+    relationship: "adapts"
+    note: >-
+      The reciprocal proof uses the vendored excerpts listed under sources.
+      Matijasevick's formalization extends Principia Math's, listed next,
+      with the module Asymptotics.lean. Section 8 of the paper reports
+      Lean proofs of the upper limit c/2, the q = 2 and q = 3 limits and
+      the corresponding normalized representations. The arithmetic
+      deduction at sT and the summand-count bound are proved on paper.
+  - id: "https://github.com/antoshashakov/Principia-Math-Solutions/tree/6d61f02a0d19dccb6aa65289d189d4203a055f72/erdos361"
+    relationship: "adapts"
+    note: >-
+      Principia Math's Lean proofs of the exact formula for c ≥ 1, of the
+      nonconvergence of f_c(n)/n for 0 < c < 1, and of an inverse theorem
+      for s = 2, from July 2026. Its BasileCovering.lean and
+      BasileGreedy.lean are the source of the vendored lemma2_dense and
+      roth_small_nat, and its good_fresh_pair is the source of
+      goodcoreM_fresh_pair.
+  - id: "https://github.com/KitaKen1/erdos-361-asymptotic/tree/01376b8a64e4814a006ed1f44cbf270b2a3fbd37"
+    relationship: "independent"
+    note: >-
+      Kenta Kitamura's Lean proof that f_c(n) = Θ(n) for fixed c > 0.
+  - id: "https://github.com/songminlhy/goldbach-lean/tree/3b00c48455009ede07c57bde62674482d6f5cb44/e-star/v0.1.0/final-gaps"
+    relationship: "independent"
+    note: >-
+      The Lean supplement to the preprint by Song and coauthors takes
+      Lev's growth estimate as a hypothesis (LevGrowthInput). For reciprocal
+      cutoffs, lev_growth proves the repeated-summand case directly.
+      The vendored OpenMathAgents.lev_thm5 also gives this bound for
+      positive step indices by taking all summands equal.
+  - id: "https://github.com/ChanTinPing/Erdos-361/tree/a38a1eef97dee85f04db2d99a90a4cf3857c71c7"
+    relationship: "independent"
+    note: >-
+      The Lean theorem JSP000299.original_extremum_limits combines the
+      lower limit from “The lower envelope for forbidden subset sums in a
+      linear interval” with Matijasevick's upper limit.
+  - id: "https://github.com/dyzz/erdos-361/releases/tag/v1.0.0"
+    relationship: "independent"
+    note: >-
+      The Lean release by Zhong Zhuang, Shisheng Li, Haijiao Cai and
+      Xicheng Yang selects the first-order formula for all fixed c > 0.
+  - id: "https://github.com/daizisheng/erdos-361/blob/2f35df02900c07b2cadf7697d6a34383d18d592c/README.md"
+    relationship: "independent"
+    note: >-
+      The paper-based Lean proof also reports the uniform lower bound
+      n·L_c(n) − 2, the least period and the limiting distribution.
+
+status:
+  scope: >-
+    Comparator selects fourteen theorems. For every fixed real c > 0,
+    eventual_exact identifies f_c(n) with Counts.directValue c n for
+    all sufficiently large n, without restrictions on divisibility.
+    The theorem square_root_bound gives one bound for each c on the
+    absolute error after subtracting n·L_c(n) and Counts.squareRootCorrection c n.
+    Both Counts definitions agree by definitional equality with their
+    counterparts in the Reciprocal namespace. Neither theorem gives a
+    numerical threshold for general c.
+    The theorem all_targets identifies the entire function maximumSizeReal c
+    with the finite search that tracks reachable sums on each input.
+    For each fixed positive integer k, reciprocal_exact gives a common
+    threshold for the two endpoint formulas at n/k.
+    The theorem leading_term gives the explicit coefficient
+    for every fixed real c > 0. The upper bound uses finite certificates
+    checked in Lean. The theorem maximumSizeReal_no_limit gives
+    nonconvergence for 0 < c < 1, and maximumSizeReal_eq_of_one_le gives
+    the exact maximum floor(cn) − ceil(n/2) for c ≥ 1 and n > 0.
+    The two reciprocal leading-term theorems give
+    n/(k·min(q(n), k + 1)) + o(n) for the inclusive and strict endpoints
+    at n/k for every positive integer k. The two table existence theorems give a rational gcd
+    table for positive rational or real c and ε.
+    The profile theorem gives a unique Φ_c for each real c > 0 that is
+    uniformly approximable on ℕ by rational gcd tables and satisfies
+    f_c(n)/n − Φ_c(n) → 0. Each computability theorem gives a total
+    computable function on codes for nonnegative rationals. The library
+    proves that one function serves both. For positive input rationals,
+    each function returns positive Q and N and a list of Q + 1 entries. Its
+    entry at gcd(n, Q) approximates f_c(n)/n within ε for every n ≥ N. For
+    rational c the inputs encode c and ε. For real c > 0 they encode a
+    positive rational within ε/3 of c and the positive rational tolerance ε.
+    The computed threshold concerns the requested approximation.
+    The counts below refer to the proof development. Challenge.lean
+    contains one proof placeholder for each of the fourteen targets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gpt-6.2-sol"]
+      framework: "Codex"
+      tool_setup: "Research with shell access, without Lean."
+      prompting_notes: >-
+        GPT-6.2 Sol found the reciprocal argument, starting from
+        Matijasevick's paper.
+    - method: "agent"
+      models: ["qwen4-max"]
+      prompting_notes: >-
+        Qwen4 Max contributed to the mathematical arguments. The framework
+        and tools were not recorded.
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Research with shell access and web search, without Lean."
+      prompting_notes: >-
+        Claude Opus 5.5 planned the research on the reciprocal argument.
+    - method: "agent"
+      models: ["gpt-6.2-sol", "gpt-6.2-astra"]
+      framework: "Codex"
+      tool_setup: "Lean 4.33.1 and 4.35.0-rc4, Mathlib, Lake, and Python."
+      prompting_notes: >-
+        GPT-6.2 Sol and GPT-6.2 Astra in Codex formalized the gcd-table
+        argument under human direction. They wrote the statements in
+        Challenge.lean, the Lean development and the blueprint, ported the
+        library to Lean and Mathlib v4.35.0-rc4, checked the citations and
+        revised the documentation. GPT-6.2 Sol formalized the reciprocal
+        argument and wrote the two computability statements and their
+        proofs, including explicit bounds on the period and cutoff and a
+        finite search that evaluates exact maxima at representatives of the
+        gcd classes.
+    - method: "agent"
+      models: ["claude-opus-5-5", "claude-fable-5-2"]
+      framework: "Claude Code"
+      tool_setup: "Shell access and web search, without running Lean."
+      prompting_notes: >-
+        Claude Opus 5.5 and Claude Fable 5.2 in Claude Code worked under
+        human direction alongside GPT-6.2 Sol and GPT-6.2 Astra in Codex.
+        They wrote the documentation and metadata, organized the statement
+        definitions and the proofs of the two table existence theorems,
+        searched the literature and checked the Challenge statements against
+        the problem. Claude Opus 5.5 planned the formalization of the reciprocal
+        argument and the computability extension, including the choice to
+        prove explicit bounds and evaluate exact maxima at gcd-class
+        representatives.
+    - method: "agent"
+      models: ["gpt-6.2-sol"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Mathlib, Lake, and Python."
+      prompting_notes: >-
+        GPT-6.2 Sol contributed to the formalization of the upper bound
+        for general cutoffs, including the middle and outer estimates
+        and their finite certificates.
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Lean 4.36.0, Mathlib, Lake, and Python."
+      prompting_notes: >-
+        Claude Opus 5.5 planned the formalization of the upper bound for
+        general cutoffs and contributed to the Lean proofs of the shared
+        estimates, the middle bounds and their finite certificates.
+    - method: "agent"
+      models: ["gpt-6.3-astra"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Mathlib, Lake, and Python."
+      prompting_notes: >-
+        GPT-6.3 Astra contributed to the organization of the Lean library,
+        the blueprint, the documentation and the source attributions.
+    - method: "agent"
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0, Mathlib, Lake, Python and LaTeX."
+      prompting_notes: >-
+        Under human direction, Codex agents developed and formalized
+        the eventual exact formula and the square-root estimate. They
+        prepared the proof guide, companion paper and release checks.
+        The model list for this work is incomplete.
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Read-only access to the manuscript and public source files."
+      prompting_notes: >-
+        Claude Opus 5.5 reviewed the manuscript and release sources under
+        human direction.
+  notes: >-
+    GPT-6.2 Sol, Qwen4 Max and Claude Opus 5.5 helped Plasma AI develop
+    the gcd-table argument, the reciprocal covering argument and the proof
+    for all positive cutoffs under human direction. Upstream sources credit
+    Claude for Principia Math's Lean formalization and for assisting
+    Matijasevick with his formalization. The vendored open-math-agents
+    proof was written with Gemini 4 in Antigravity. Matt Palmer's Vosper
+    formalization was written with Cursor Grok 4.6 in Cursor Cloud Agent.
+
+fidelity:
+  divergences: >-
+    The Formal Conjectures statement asks for the exact function.
+    For each real c > 0, all_targets identifies it on all of ℕ using
+    Exact.finiteMaximum with the integer endpoint floor(cn). This search
+    branches on whether to include each integer and stops a branch when
+    the target becomes reachable. The function identity gives no running
+    time bound or algorithm for computing floors of arbitrary real inputs.
+    The arithmetic formula applies at every fixed positive real cutoff
+    once n is sufficiently large. For 0 < c < 1 it gives no test for
+    whether a particular n has reached that threshold. For c ≥ 1 the
+    pairing formula applies to every positive n.
+    The library proves that the supremum in constructionCoefficient
+    is attained among finitely many candidates at each reduced cutoff
+    0 < s ≤ 1/2. For 1/2 < c < 1 the coefficient is
+    c − 1/2 plus the coefficient at 1 − c. For c ≥ 1 it is c − 1/2.
+    At a reciprocal cutoff the book uses the strict endpoint
+    floor((n − 1)/k) and the catalog uses floor(n/k). The two reciprocal
+    leading-term targets give the same coefficient. The theorem
+    reciprocal_exact gives the eventual exact counts at both endpoints.
+    For n > 0, q(n) is the least positive integer that does not divide n.
+    The definition sets leastNondivisor 0 to 2.
+    The table theorems approximate f_c(n)/n to any prescribed accuracy
+    for all sufficiently large n by a table indexed by gcd(n, Q). The profile
+    theorem determines the leading term as n times Φ_c(n), with a uniform
+    gcd-table approximation to Φ_c on all of ℕ.
+    Subsets are finite sets of distinct elements, including the empty
+    subset. All three maxima evaluate to 0 at n = 0, where even the
+    empty subset sums to n. The table bounds on f_c(n)/n use only n ≥ N > 0.
+    The floor of cn is taken in ℕ.
+    maximumSize takes a rational c and maximumSizeReal a real c. The
+    library proves that they agree at rational c (maximumSizeReal_ratCast).
+    The table existence and profile theorems use a table function from ℕ
+    to ℚ, evaluated only at divisors of Q. The computability theorems use a
+    list of Q + 1 nonnegative rational codes and read it at gcd(n, Q).
+    A rational code pairs a natural numerator with the denominator minus
+    one. The real-parameter computation takes a positive rational
+    approximation within one third of the positive rational tolerance. The
+    blueprint follows the route of the Lean proof.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    The proof guides are blueprint/proof.md and blueprint/exact.md.
+    Challenge.lean contains fourteen intentional uses of sorry,
+    one for each comparison target. Solution.lean supplies the proofs.
+    The separate check in scripts/StatementCheck.lean compares the
+    definitions with the pinned Formal Conjectures statement.
+    The incremental build passed on Lean 4.36.0. Comparator checked
+    all fourteen targets against Challenge.lean, and Lean's default
+    kernel accepted the solution. The fourteen targets and the eleven
+    theorems in scripts/StatementCheck.lean depend only on propext,
+    Classical.choice and Quot.sound. Comparator ran on macOS with
+    its Linux sandbox disabled. The macOS sandbox blocked network access.
+    This self-assessment makes no claim of third-party review or
+    registry verification.
+
+alignment:
+  namespace: "Erdos361"
+  statements:
+    - source: "Erdős Problem 361, rational gcd-table approximation"
+      lean: "Erdos361.gcd_table_approximation"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For rational c > 0 and ε > 0 there are Q, N > 0 and a table
+        b : ℕ → ℚ with |maximumSize c n / n − b (gcd n Q)| ≤ ε for all
+        n ≥ N.
+    - source: "Erdős Problem 361, real gcd-table approximation"
+      lean: "Erdos361.real_gcd_table_approximation"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The same for real c > 0 and ε > 0, with maximumSizeReal in place of
+        maximumSize and still a rational table.
+    - source: "Erdős Problem 361, unique limiting profile for real parameters"
+      lean: "Erdos361.limiting_profile"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For each real c > 0 there is a unique Φ : ℕ → ℝ such that for every
+        ε > 0 some Q > 0 and b : ℕ → ℚ satisfy |Φ(n) − b(gcd(n, Q))| ≤ ε
+        for every n, and maximumSizeReal c n / n − Φ(n) tends to zero as n
+        tends to infinity.
+    - source: "Erdős Problem 361, computable first-order approximation for rational parameters"
+      lean: "Erdos361.computed_gcd_table_approximation"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        A total computable function on codes returns Q, N > 0 and a list
+        of Q + 1 nonnegative rational codes for every positive rational
+        c and ε. At index gcd(n, Q) the list gives an approximation to
+        maximumSize c n / n within ε for every n ≥ N.
+    - source: "Erdős Problem 361, computable first-order approximation from a rational approximation to a real parameter"
+      lean: "Erdos361.computed_real_gcd_table_approximation"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        A computable function uses a positive rational tolerance ε and a
+        positive rational input a with |c − a| ≤ ε/3 for a real c > 0.
+        The returned table approximates maximumSizeReal c n / n within ε
+        at gcd(n, Q) for every n ≥ N.
+    - source: "Erdős Problem 361 at c = 1/k, inclusive cutoff"
+      lean: "Erdos361.reciprocal_leading_term"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For positive k and rational ε > 0 there is N > 0 such that
+        maximumSize (1/k) n / n differs from 1/(k·min(q(n), k + 1)) by
+        at most ε for every n ≥ N. Here q(n) is the least non-divisor of n.
+    - source: "Erdős and Graham (1980, p. 59), first-order answer for the strict cutoff"
+      lean: "Erdos361.strict_reciprocal_leading_term"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The same coefficient and error bound hold when the maximum ranges
+        over sets of positive integers strictly below n/k.
+    - source: "Erdős Problem 361, explicit leading term for every positive cutoff"
+      lean: "Erdos361.leading_term"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For each real c > 0, the difference between f_c(n)/n and the
+        explicit construction coefficient L_c(n) tends to zero.
+    - source: "Erdős Problem 361, nonconvergence below cutoff one"
+      lean: "Erdos361.maximumSizeReal_no_limit"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For 0 < c < 1, the normalized maximum f_c(n)/n has no limit.
+    - source: "Erdős Problem 361, exact maximum at cutoffs at least one"
+      lean: "Erdos361.maximumSizeReal_eq_of_one_le"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For c ≥ 1 and n > 0, the maximum is floor(cn) − ceil(n/2).
+    - source: "Erdős Problem 361, eventual exact maximum for every positive cutoff"
+      lean: "Erdos361.eventual_exact"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For each real c > 0 there is N > 0 such that maximumSizeReal c n
+        equals Counts.directValue c n for every n ≥ N. The right-hand
+        side uses arithmetic counts without searching over avoiding sets.
+    - source: "Erdős Problem 361, bounded error after the square-root correction"
+      lean: "Erdos361.square_root_bound"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For each real c > 0 there are a real C and a positive integer N
+        such that |f_c(n) − (n·L_c(n) + R_c(n))| ≤ C for every n ≥ N. Write
+        k = floor(1/c). If c < 1/2 and L_c(n) = c − 1/(k + 1), then
+        R_c(n) = √(2(1 − kc)n). Otherwise R_c(n) = 0.
+    - source: "Erdős and Graham (1980, p. 59) and Davis's Theorem 1, exact reciprocal counts"
+      lean: "Erdos361.reciprocal_exact"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For each integer k > 0 there is N > 0 such that for every n ≥ N
+        both maxima equal Reciprocal.davisValue k n M with the appropriate
+        endpoint M. Use floor((n − 1)/k) for the strict cutoff and
+        floor(n/k) for the inclusive cutoff.
+    - source: "Formal Conjectures, Erdős Problem 361, exact function on all natural targets"
+      lean: "Erdos361.all_targets"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        For every real c > 0 the function maximumSizeReal c equals the
+        function sending n to Exact.finiteMaximum (floor(cn)) n. This
+        finite search applies to all natural n, including zero.
+
+acknowledgements: "Mathlib, formal-conjectures, the Erdős 1017 formalization, the Kneser formalization by Mantas Bakšys and Yaël Dillies, Left to Solve's open-math-agents and green-notes, Matt Palmer's Vosper formalization, Principia Math's and Mateo Matijasevick's Erdős 361 formalizations, and the authors of the cited mathematical sources."

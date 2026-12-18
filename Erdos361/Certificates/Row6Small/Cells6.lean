@@ -1,0 +1,133 @@
+module
+
+public import Erdos361.Certificates.Row6Small.Checker
+
+/-! # Row 6 small-scale cells (generated) -/
+
+@[expose] public section
+
+namespace Erdos361.Certificates.Row6Small
+
+/-- Consecutive closed cells and their dual certificates. -/
+def cells6 : List Cell := [
+  ⟨⟨675721, 95255999⟩, ⟨171907, 23813999⟩, ⟨37, 83⟩, ⟨0, 0⟩, 61, 0, [
+    (.shell, ⟨1, 0⟩),
+    (.lev (.grid 50), ⟨3, 10⟩),
+    (.pos (.grid 61), ⟨8, 10⟩),
+    (.pair 1 (.grid 0) (.grid 60) 1, ⟨5, 10⟩),
+    (.pair 1 (.grid 7) (.grid 53) 1, ⟨5, 43⟩),
+    (.pair 2 (.grid 0) (.grid 59) 1, ⟨3, 10⟩),
+    (.pair 2 (.grid 1) (.grid 58) 1, ⟨9, 21⟩),
+    (.pair 2 (.grid 2) (.grid 57) 1, ⟨5, 21⟩),
+    (.pair 2 (.grid 3) (.grid 56) 1, ⟨7, 43⟩),
+    (.pair 3 (.grid 0) (.grid 57) 1, ⟨1, 21⟩),
+    (.pair 3 (.grid 3) (.grid 54) 1, ⟨7, 43⟩),
+    (.pair 4 (.grid 1) (.grid 55) 1, ⟨1, 21⟩),
+    (.pair 4 (.grid 2) (.grid 54) 1, ⟨1, 43⟩),
+    (.pair 4 (.grid 3) (.grid 53) 1, ⟨1, 10⟩),
+    (.pair 4 (.grid 4) (.grid 52) 1, ⟨7, 43⟩),
+    (.pair 5 (.grid 2) (.grid 52) 1, ⟨1, 43⟩),
+    (.pair 7 (.grid 4) (.grid 47) 1, ⟨3, 43⟩),
+    (.pair 7 (.grid 6) (.grid 45) 1, ⟨2, 10⟩),
+    (.pair 7 (.grid 16) (.grid 35) 1, ⟨1, 1⟩),
+    (.pair 7 (.grid 21) (.grid 30) 1, ⟨17, 43⟩),
+    (.pair 7 (.grid 23) (.grid 28) 1, ⟨17, 43⟩),
+    (.pair 8 (.grid 0) (.grid 50) 1, ⟨5, 21⟩),
+    (.pair 8 (.grid 3) (.grid 47) 1, ⟨1, 21⟩),
+    (.pair 8 (.grid 5) (.grid 45) 1, ⟨9, 43⟩),
+    (.pair 8 (.grid 8) (.grid 42) 1, ⟨1, 1⟩),
+    (.pair 8 (.grid 11) (.grid 39) 1, ⟨5, 43⟩),
+    (.pair 8 (.grid 13) (.grid 37) 1, ⟨17, 43⟩),
+    (.pair 8 (.grid 19) (.grid 31) 1, ⟨5, 43⟩),
+    (.pair 8 (.grid 23) (.grid 27) 1, ⟨5, 43⟩)]⟩,
+  ⟨⟨171907, 23813999⟩, ⟨139907, 19051199⟩, ⟨37, 83⟩, ⟨0, 0⟩, 60, 0, [
+    (.shell, ⟨1, 0⟩),
+    (.lev (.grid 50), ⟨3, 9⟩),
+    (.pos (.grid 60), ⟨7, 9⟩),
+    (.pair 1 (.grid 0) (.grid 59) 1, ⟨3, 9⟩),
+    (.pair 1 (.grid 6) (.grid 53) 1, ⟨1, 9⟩),
+    (.pair 2 (.grid 0) (.grid 58) 1, ⟨2, 4⟩),
+    (.pair 2 (.grid 2) (.grid 56) 1, ⟨3, 9⟩),
+    (.pair 2 (.grid 4) (.grid 54) 1, ⟨1, 19⟩),
+    (.pair 3 (.grid 0) (.grid 56) 1, ⟨3, 9⟩),
+    (.pair 3 (.grid 3) (.grid 53) 1, ⟨3, 19⟩),
+    (.pair 4 (.grid 1) (.grid 54) 1, ⟨1, 9⟩),
+    (.pair 4 (.grid 3) (.grid 52) 1, ⟨1, 9⟩),
+    (.pair 5 (.grid 2) (.grid 51) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 3) (.grid 47) 1, ⟨1, 19⟩),
+    (.pair 7 (.grid 4) (.grid 46) 1, ⟨1, 3⟩),
+    (.pair 7 (.grid 7) (.grid 43) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 9) (.grid 41) 1, ⟨1, 4⟩),
+    (.pair 7 (.grid 10) (.grid 40) 1, ⟨1, 19⟩),
+    (.pair 7 (.grid 14) (.grid 36) 1, ⟨3, 19⟩),
+    (.pair 7 (.grid 17) (.grid 33) 1, ⟨1, 19⟩),
+    (.pair 7 (.grid 19) (.grid 31) 1, ⟨1, 3⟩),
+    (.pair 7 (.grid 21) (.grid 29) 1, ⟨1, 3⟩),
+    (.pair 7 (.grid 22) (.grid 28) 1, ⟨1, 3⟩),
+    (.pair 7 (.grid 24) (.grid 26) 1, ⟨1, 3⟩),
+    (.pair 8 (.grid 1) (.grid 48) 1, ⟨1, 4⟩),
+    (.pair 8 (.grid 5) (.grid 44) 1, ⟨1, 9⟩),
+    (.pair 8 (.grid 6) (.grid 43) 1, ⟨1, 9⟩),
+    (.pair 8 (.grid 11) (.grid 38) 1, ⟨1, 3⟩),
+    (.pair 8 (.grid 13) (.grid 36) 1, ⟨1, 9⟩),
+    (.pair 8 (.grid 14) (.grid 35) 1, ⟨1, 3⟩),
+    (.pair 8 (.grid 16) (.grid 33) 1, ⟨1, 4⟩)]⟩,
+  ⟨⟨139907, 19051199⟩, ⟨355721, 47627999⟩, ⟨37, 83⟩, ⟨0, 0⟩, 59, 0, [
+    (.shell, ⟨1, 0⟩),
+    (.lev (.grid 49), ⟨3, 9⟩),
+    (.pos (.grid 59), ⟨7, 9⟩),
+    (.pair 1 (.grid 0) (.grid 58) 1, ⟨1, 9⟩),
+    (.pair 1 (.grid 2) (.grid 56) 1, ⟨2, 4⟩),
+    (.pair 2 (.grid 0) (.grid 57) 1, ⟨3, 4⟩),
+    (.pair 2 (.grid 2) (.grid 55) 1, ⟨1, 9⟩),
+    (.pair 2 (.grid 3) (.grid 54) 1, ⟨1, 4⟩),
+    (.pair 3 (.grid 4) (.grid 51) 1, ⟨1, 4⟩),
+    (.pair 4 (.grid 0) (.grid 54) 1, ⟨1, 9⟩),
+    (.pair 4 (.grid 1) (.grid 53) 1, ⟨1, 9⟩),
+    (.pair 4 (.grid 3) (.grid 51) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 0) (.grid 49) 1, ⟨1, 4⟩),
+    (.pair 7 (.grid 2) (.grid 47) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 7) (.grid 42) 1, ⟨1, 1⟩),
+    (.pair 7 (.grid 9) (.grid 40) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 14) (.grid 35) 1, ⟨1, 1⟩),
+    (.pair 7 (.grid 16) (.grid 33) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 19) (.grid 30) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 21) (.grid 28) 1, ⟨4, 4⟩),
+    (.pair 7 (.grid 23) (.grid 26) 1, ⟨1, 9⟩),
+    (.pair 8 (.grid 3) (.grid 45) 1, ⟨1, 9⟩),
+    (.pair 8 (.grid 5) (.grid 43) 1, ⟨3, 9⟩),
+    (.pair 8 (.grid 11) (.grid 37) 1, ⟨1, 9⟩),
+    (.pair 8 (.grid 13) (.grid 35) 1, ⟨3, 9⟩)]⟩,
+  ⟨⟨355721, 47627999⟩, ⟨723349, 95255999⟩, ⟨37, 83⟩, ⟨0, 0⟩, 58, 0, [
+    (.shell, ⟨1, 0⟩),
+    (.lev (.grid 48), ⟨3, 9⟩),
+    (.pos (.grid 58), ⟨7, 9⟩),
+    (.pair 1 (.grid 0) (.grid 57) 1, ⟨7, 9⟩),
+    (.pair 1 (.grid 1) (.grid 56) 1, ⟨1, 4⟩),
+    (.pair 1 (.grid 3) (.grid 54) 1, ⟨1, 9⟩),
+    (.pair 1 (.grid 5) (.grid 52) 1, ⟨1, 9⟩),
+    (.pair 2 (.grid 1) (.grid 55) 1, ⟨1, 4⟩),
+    (.pair 2 (.grid 4) (.grid 52) 1, ⟨1, 4⟩),
+    (.pair 3 (.grid 0) (.grid 54) 1, ⟨3, 9⟩),
+    (.pair 3 (.grid 1) (.grid 53) 1, ⟨1, 9⟩),
+    (.pair 4 (.grid 1) (.grid 52) 1, ⟨1, 9⟩),
+    (.pair 5 (.grid 2) (.grid 49) 1, ⟨1, 4⟩),
+    (.pair 6 (.grid 1) (.grid 49) 1, ⟨1, 9⟩),
+    (.pair 7 (.grid 3) (.grid 45) 1, ⟨2, 4⟩),
+    (.pair 7 (.grid 6) (.grid 42) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 7) (.grid 41) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 10) (.grid 38) 1, ⟨2, 4⟩),
+    (.pair 7 (.grid 13) (.grid 35) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 14) (.grid 34) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 17) (.grid 31) 1, ⟨2, 4⟩),
+    (.pair 7 (.grid 20) (.grid 28) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 21) (.grid 27) 1, ⟨3, 9⟩),
+    (.pair 7 (.grid 24) (.grid 24) 1, ⟨1, 4⟩)]⟩]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+/-- Every cell of this part passes. -/
+theorem cells6_ok : cells6.all cellOK = true := by
+  decide +kernel
+
+end Erdos361.Certificates.Row6Small

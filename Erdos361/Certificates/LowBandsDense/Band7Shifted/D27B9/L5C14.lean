@@ -1,0 +1,24 @@
+module
+
+public import Erdos361.Certificates.LowBandsDense.Levels
+
+/-! # Band-seven shifted supports, order 27, target 9, level 5, parents 6535 to 7015 (generated) -/
+
+@[expose] public section
+
+namespace Erdos361.Certificates.LowBandsDense.Band7Shifted
+
+/-- The branch certificates of order 27 and target 9, level 5, parents 6535 to 7015. -/
+def certs27_9_l5c14 : List (List Branch) := [
+  [.dual 4 [(⟨0, 0, 1, []⟩, 4), (⟨0, 4, 1, []⟩, 4), (⟨0, 8, 1, []⟩, 4), (⟨4, 0, 0, [16, 16, 16, 16, 20, 20]⟩, 1), (⟨4, 0, 0, [12, 12, 20, 20, 20, 20]⟩, 2)], .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [12, 12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨3, 8, 3, [12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [12, 12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨3, 4, 3, [12, 12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [12, 12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨3, 8, 3, [12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [12, 12]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨1, 0, 0, [16, 16]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩, .strict ⟨2, 0, 2, [16, 20]⟩, .strict ⟨1, 0, 0, [20, 20]⟩],
+  [.dual 80 [(⟨0, 0, 1, []⟩, 80), (⟨0, 4, 1, []⟩, 64), (⟨0, 23, 1, []⟩, 80), (⟨4, 0, 0, [19, 19, 19, 19, 19, 19, 19, 19]⟩, 5), (⟨4, 0, 0, [15, 15, 15, 15, 19, 19]⟩, 20), (⟨4, 0, 0, [4, 8, 8, 8, 8, 8]⟩, 16)], .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [8, 8]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨3, 4, 3, [8, 8, 8]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [8, 8]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨2, 0, 2, [15, 15, 15, 15, 15, 15]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨2, 0, 2, [15, 15, 15, 15, 15, 15]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨2, 0, 2, [15, 15, 15, 15, 15, 15]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨2, 0, 2, [15, 15, 15, 15, 15, 15]⟩, .strict ⟨3, 23, 6, [15, 15, 15, 15]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [15, 15]⟩, .strict ⟨1, 0, 0, [15, 23]⟩, .strict ⟨1, 0, 0, [19, 19]⟩, .strict ⟨1, 0, 0, [19, 19]⟩]
+]
+
+/-- The certificates of level 5, parents 6535 to 7015 pass the check. -/
+theorem group27_9_l5c14 :
+    Kernel.checkAll 27 9 5 72 1 72
+      (Kernel.lps 27 9 5 false ((((Kernel.level 27 9 5 false 4).drop 6535).take 481).flatMap (Kernel.children 27 9 5 false)))
+      certs27_9_l5c14 = true := by
+  decide +kernel
+
+end Erdos361.Certificates.LowBandsDense.Band7Shifted

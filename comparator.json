@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["Erdos361.gcd_table_approximation", "Erdos361.real_gcd_table_approximation", "Erdos361.limiting_profile", "Erdos361.computed_gcd_table_approximation", "Erdos361.computed_real_gcd_table_approximation", "Erdos361.reciprocal_leading_term", "Erdos361.strict_reciprocal_leading_term", "Erdos361.leading_term", "Erdos361.maximumSizeReal_no_limit", "Erdos361.maximumSizeReal_eq_of_one_le", "Erdos361.eventual_exact", "Erdos361.square_root_bound", "Erdos361.reciprocal_exact", "Erdos361.all_targets"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

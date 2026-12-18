@@ -1,0 +1,374 @@
+module
+
+public import Erdos361.UpperBound.Rows.Row22.StepThreePacking
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+
+/-! # Step-three receiver boxes -/
+
+@[expose] public section
+
+open Filter
+
+namespace Erdos361.Row22
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf56 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (853 / 2240) ≤ s) (_hsu : s ≤ (5129 / 13440))
+    (_hal : (41 / 360) ≤ a) (hau : a ≤ (31 / 270))
+    (_hpl : (263 / 20160) ≤ p) (_hpu : p ≤ (439 / 30240))
+    (_hwl : (263 / 6720) ≤ w) (_hwu : w ≤ (439 / 10080)) : False := by
+  have hpL : (263 / 20160) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, hau]
+  have hpR : p ≤ (179 / 13440) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  have hwL : (263 / 6720) ≤ w := by linarith only [_hwl, H.span_lower, hpL]
+  have hwR : w ≤ (179 / 4480) := by
+    linarith only [_hwu, H.span_cutoff, H.span_upper, _hsu, _hal, hpR]
+  let c : Fin 7 → Fin 3 := ![0, 1, 1, 1, 2, 2, 2]
+  let L : Fin 7 → ℝ := ![(9143 / 60480), (9143 / 60480), (727 / 4032), (13183 / 60480), (9143 / 60480), (25661 / 120960), (13183 / 60480)]
+  let R : Fin 7 → ℝ := ![(2159 / 8064), (727 / 4032), (13183 / 60480), (2159 / 8064), (25661 / 120960), (13183 / 60480), (2159 / 8064)]
+  let excluded : Fin 7 → Bool := ![true, false, true, true, true, true, false]
+  let chains : Fin 3 → List (Fin 7) :=
+    ![[0], [1, 2, 3], [4, 5, 6]]
+  have hsh : 3 * (P (2159 / 8064) - P (9143 / 60480)) ≤ 3 * (3181 / 120960) := by
+    have h := stepThree_shell_le H.residue H.profile.toIsProfile (t := (9143 / 60480)) (T := (2159 / 8064))
+      (by norm_num) (by norm_num) c L R excluded chains
+      (by intro i; fin_cases i <;> norm_num [L])
+      (by intro i; fin_cases i <;> norm_num [L, R])
+      (by intro r; fin_cases r <;> norm_num [StepThreeChain, c, L, R, chains])
+      (by
+        intro i hi δ hδ
+        fin_cases i
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 0) (h := 6) (k := 1)
+              (L := (9143 / 60480)) (R := (2159 / 8064))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 6 (by decide)) δ hδ
+        · simp [excluded] at hi
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 3) (k := 3)
+              (L := (727 / 4032)) (R := (13183 / 60480))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 4) (k := 2)
+              (L := (13183 / 60480)) (R := (2159 / 8064))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 4 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 5) (k := 2)
+              (L := (9143 / 60480)) (R := (25661 / 120960))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 5 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 3) (k := 3)
+              (L := (25661 / 120960)) (R := (13183 / 60480))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simp [excluded] at hi)
+    norm_num [Fin.sum_univ_succ, Fin.sum_univ_zero, L, R, excluded] at h ⊢
+    exact h
+  have hW := second_window_le_of_shell (s := s) H.profile
+    (by linarith only [_hsl, hau]) (by linarith only [_hsu, _hal]) hsh
+  have h := profile_le_of_donor_caps H.profile H.divisible H.cutoff_lo H.cutoff_hi
+    H.scale_lo H.scale_hi hau H.excess H.unsaturated hW (H.donor_mass ▸ hpR)
+  norm_num [min_def] at h
+  exact H.excess.not_ge (by linarith only [h, _hsl])
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf57 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (5129 / 13440) ≤ s) (_hsu : s ≤ (257 / 672))
+    (_hal : (41 / 360) ≤ a) (hau : a ≤ (31 / 270))
+    (_hpl : (263 / 20160) ≤ p) (_hpu : p ≤ (439 / 30240))
+    (_hwl : (263 / 6720) ≤ w) (_hwu : w ≤ (439 / 10080)) : False := by
+  have hpL : (263 / 20160) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, hau]
+  have hpR : p ≤ (137 / 10080) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  have hwL : (263 / 6720) ≤ w := by linarith only [_hwl, H.span_lower, hpL]
+  have hwR : w ≤ (137 / 3360) := by
+    linarith only [_hwu, H.span_cutoff, H.span_upper, _hsu, _hal, hpR]
+  let c : Fin 7 → Fin 3 := ![0, 1, 1, 1, 2, 2, 2]
+  let L : Fin 7 → ℝ := ![(3677 / 24192), (3677 / 24192), (727 / 4032), (1315 / 6048), (3677 / 24192), (12781 / 60480), (1315 / 6048)]
+  let R : Fin 7 → ℝ := ![(2707 / 10080), (727 / 4032), (1315 / 6048), (2707 / 10080), (12781 / 60480), (1315 / 6048), (2707 / 10080)]
+  let excluded : Fin 7 → Bool := ![true, false, true, true, true, true, false]
+  let chains : Fin 3 → List (Fin 7) :=
+    ![[0], [1, 2, 3], [4, 5, 6]]
+  have hsh : 3 * (P (2707 / 10080) - P (3677 / 24192)) ≤ 3 * (3203 / 120960) := by
+    have h := stepThree_shell_le H.residue H.profile.toIsProfile (t := (3677 / 24192)) (T := (2707 / 10080))
+      (by norm_num) (by norm_num) c L R excluded chains
+      (by intro i; fin_cases i <;> norm_num [L])
+      (by intro i; fin_cases i <;> norm_num [L, R])
+      (by intro r; fin_cases r <;> norm_num [StepThreeChain, c, L, R, chains])
+      (by
+        intro i hi δ hδ
+        fin_cases i
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 0) (h := 6) (k := 1)
+              (L := (3677 / 24192)) (R := (2707 / 10080))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 6 (by decide)) δ hδ
+        · simp [excluded] at hi
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 3) (k := 3)
+              (L := (727 / 4032)) (R := (1315 / 6048))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 4) (k := 2)
+              (L := (1315 / 6048)) (R := (2707 / 10080))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 4 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 5) (k := 2)
+              (L := (3677 / 24192)) (R := (12781 / 60480))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 5 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 3) (k := 3)
+              (L := (12781 / 60480)) (R := (1315 / 6048))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simp [excluded] at hi)
+    norm_num [Fin.sum_univ_succ, Fin.sum_univ_zero, L, R, excluded] at h ⊢
+    exact h
+  have hW := second_window_le_of_shell (s := s) H.profile
+    (by linarith only [_hsl, hau]) (by linarith only [_hsu, _hal]) hsh
+  have h := profile_le_of_donor_caps H.profile H.divisible H.cutoff_lo H.cutoff_hi
+    H.scale_lo H.scale_hi hau H.excess H.unsaturated hW (H.donor_mass ▸ hpR)
+  norm_num [min_def] at h
+  exact H.excess.not_ge (by linarith only [h, _hsl])
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf58 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (91 / 240) ≤ s) (_hsu : s ≤ (853 / 2240))
+    (_hal : (61 / 540) ≤ a) (_hau : a ≤ (31 / 270))
+    (_hpl : (5 / 432) ≤ p) (_hpu : p ≤ (439 / 30240))
+    (_hwl : (439 / 10080) ≤ w) (_hwu : w ≤ (11 / 210)) : False := by
+  have hpL : (5 / 432) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, _hau]
+  have hpR : p ≤ (169 / 12096) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  have hwL : (439 / 10080) ≤ w := by linarith only [_hwl, H.span_lower, hpL]
+  have hwR : w ≤ (169 / 4032) := by
+    linarith only [_hwu, H.span_cutoff, H.span_upper, _hsu, _hal, hpR]
+  linarith only [hwL, hwR]
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf59 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (853 / 2240) ≤ s) (_hsu : s ≤ (257 / 672))
+    (_hal : (61 / 540) ≤ a) (hau : a ≤ (41 / 360))
+    (_hpl : (5 / 432) ≤ p) (_hpu : p ≤ (439 / 30240))
+    (_hwl : (439 / 10080) ≤ w) (_hwu : w ≤ (11 / 210)) : False := by
+  have hpL : (257 / 20160) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, hau]
+  have hpR : p ≤ (439 / 30240) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  have hwL : (439 / 10080) ≤ w := by linarith only [_hwl, H.span_lower, hpL]
+  have hwR : w ≤ (439 / 10080) := by
+    linarith only [_hwu, H.span_cutoff, H.span_upper, _hsu, _hal, hpR]
+  let c : Fin 8 → Fin 3 := ![0, 1, 1, 1, 1, 2, 2, 2]
+  let L : Fin 8 → ℝ := ![(617 / 4032), (617 / 4032), (101 / 560), (6529 / 30240), (5381 / 20160), (617 / 4032), (1411 / 6720), (6529 / 30240)]
+  let R : Fin 8 → ℝ := ![(8149 / 30240), (101 / 560), (6529 / 30240), (5381 / 20160), (8149 / 30240), (1411 / 6720), (6529 / 30240), (8149 / 30240)]
+  let excluded : Fin 8 → Bool := ![true, false, true, true, true, true, true, false]
+  let chains : Fin 3 → List (Fin 8) :=
+    ![[0], [1, 2, 3, 4], [5, 6, 7]]
+  have hsh : 3 * (P (8149 / 30240) - P (617 / 4032)) ≤ 3 * (233 / 8640) := by
+    have h := stepThree_shell_le H.residue H.profile.toIsProfile (t := (617 / 4032)) (T := (8149 / 30240))
+      (by norm_num) (by norm_num) c L R excluded chains
+      (by intro i; fin_cases i <;> norm_num [L])
+      (by intro i; fin_cases i <;> norm_num [L, R])
+      (by intro r; fin_cases r <;> norm_num [StepThreeChain, c, L, R, chains])
+      (by
+        intro i hi δ hδ
+        fin_cases i
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 0) (h := 6) (k := 1)
+              (L := (617 / 4032)) (R := (8149 / 30240))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 6 (by decide)) δ hδ
+        · simp [excluded] at hi
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 3) (k := 3)
+              (L := (101 / 560)) (R := (6529 / 30240))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 4) (k := 2)
+              (L := (6529 / 30240)) (R := (5381 / 20160))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 4 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 5) (k := 1)
+              (L := (5381 / 20160)) (R := (8149 / 30240))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 5 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 5) (k := 2)
+              (L := (617 / 4032)) (R := (1411 / 6720))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 5 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 3) (k := 3)
+              (L := (1411 / 6720)) (R := (6529 / 30240))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simp [excluded] at hi)
+    norm_num [Fin.sum_univ_succ, Fin.sum_univ_zero, L, R, excluded] at h ⊢
+    exact h
+  have hW := second_window_le_of_shell (s := s) H.profile
+    (by linarith only [_hsl, hau]) (by linarith only [_hsu, _hal]) hsh
+  have h := profile_le_of_donor_caps H.profile H.divisible H.cutoff_lo H.cutoff_hi
+    H.scale_lo H.scale_hi hau H.excess H.unsaturated hW (H.donor_mass ▸ hpR)
+  norm_num [min_def] at h
+  exact H.excess.not_ge (by linarith only [h, _hsl])
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf60 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (853 / 2240) ≤ s) (_hsu : s ≤ (257 / 672))
+    (_hal : (41 / 360) ≤ a) (_hau : a ≤ (31 / 270))
+    (_hpl : (5 / 432) ≤ p) (_hpu : p ≤ (439 / 30240))
+    (_hwl : (439 / 10080) ≤ w) (_hwu : w ≤ (11 / 210)) : False := by
+  have hpL : (23 / 1890) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, _hau]
+  have hpR : p ≤ (137 / 10080) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  have hwL : (439 / 10080) ≤ w := by linarith only [_hwl, H.span_lower, hpL]
+  have hwR : w ≤ (137 / 3360) := by
+    linarith only [_hwu, H.span_cutoff, H.span_upper, _hsu, _hal, hpR]
+  linarith only [hwL, hwR]
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf61 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (91 / 240) ≤ s) (_hsu : s ≤ (853 / 2240))
+    (_hal : (61 / 540) ≤ a) (_hau : a ≤ (31 / 270))
+    (_hpl : (439 / 30240) ≤ p) (_hpu : p ≤ (11 / 630))
+    (_hwl : (5 / 144) ≤ w) (_hwu : w ≤ (439 / 10080)) : False := by
+  have hpL : (439 / 30240) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, _hau]
+  have hpR : p ≤ (169 / 12096) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  linarith only [hpL, hpR]
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf62 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (853 / 2240) ≤ s) (_hsu : s ≤ (257 / 672))
+    (_hal : (61 / 540) ≤ a) (hau : a ≤ (31 / 270))
+    (_hpl : (439 / 30240) ≤ p) (_hpu : p ≤ (11 / 630))
+    (_hwl : (5 / 144) ≤ w) (_hwu : w ≤ (439 / 10080)) : False := by
+  have hpL : (439 / 30240) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, hau]
+  have hpR : p ≤ (439 / 30240) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  have hwL : (439 / 10080) ≤ w := by linarith only [_hwl, H.span_lower, hpL]
+  have hwR : w ≤ (439 / 10080) := by
+    linarith only [_hwu, H.span_cutoff, H.span_upper, _hsu, _hal, hpR]
+  let c : Fin 7 → Fin 3 := ![0, 1, 1, 1, 2, 2, 2]
+  let L : Fin 7 → ℝ := ![(9143 / 60480), (9143 / 60480), (5347 / 30240), (59 / 270), (9143 / 60480), (23 / 108), (59 / 270)]
+  let R : Fin 7 → ℝ := ![(8149 / 30240), (5347 / 30240), (59 / 270), (8149 / 30240), (23 / 108), (59 / 270), (8149 / 30240)]
+  let excluded : Fin 7 → Bool := ![true, false, true, true, true, true, false]
+  let chains : Fin 3 → List (Fin 7) :=
+    ![[0], [1, 2, 3], [4, 5, 6]]
+  have hsh : 3 * (P (8149 / 30240) - P (9143 / 60480)) ≤ 3 * (4633 / 181440) := by
+    have h := stepThree_shell_le H.residue H.profile.toIsProfile (t := (9143 / 60480)) (T := (8149 / 30240))
+      (by norm_num) (by norm_num) c L R excluded chains
+      (by intro i; fin_cases i <;> norm_num [L])
+      (by intro i; fin_cases i <;> norm_num [L, R])
+      (by intro r; fin_cases r <;> norm_num [StepThreeChain, c, L, R, chains])
+      (by
+        intro i hi δ hδ
+        fin_cases i
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 0) (h := 6) (k := 1)
+              (L := (9143 / 60480)) (R := (8149 / 30240))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 6 (by decide)) δ hδ
+        · simp [excluded] at hi
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 3) (k := 3)
+              (L := (5347 / 30240)) (R := (59 / 270))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 1) (h := 5) (k := 1)
+              (L := (59 / 270)) (R := (8149 / 30240))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 5 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 5) (k := 2)
+              (L := (9143 / 60480)) (R := (23 / 108))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 5 (by decide)) δ hδ
+        · simpa [c, L, R] using
+            stepThree_shadow_trim (c := 2) (h := 3) (k := 3)
+              (L := (23 / 108)) (R := (59 / 270))
+              H.profile H.divisible (by linarith only [_hal]) H.span_lower (by decide) (by decide)
+              (by norm_num; linarith only [_hal, hwL, hpL])
+              (by norm_num; linarith only [hau, hwR, hpL])
+              (H.fill 3 (by decide)) δ hδ
+        · simp [excluded] at hi)
+    norm_num [Fin.sum_univ_succ, Fin.sum_univ_zero, L, R, excluded] at h ⊢
+    exact h
+  have hW := second_window_le_of_shell (s := s) H.profile
+    (by linarith only [_hsl, hau]) (by linarith only [_hsu, _hal]) hsh
+  have h := profile_le_of_donor_caps H.profile H.divisible H.cutoff_lo H.cutoff_hi
+    H.scale_lo H.scale_hi hau H.excess H.unsaturated hW (H.donor_mass ▸ hpR)
+  norm_num [min_def] at h
+  exact H.excess.not_ge (by linarith only [h, _hsl])
+
+set_option maxHeartbeats 8000000 in
+theorem stepThreeLeaf63 {U : Ultrafilter ℕ} {S : ℕ → AddSubmonoid ℕ}
+    {P : ℝ → ℝ} {a s p w : ℝ} {ρ : ZMod 3} (H : StepThreeContext U S P a s p w ρ)
+    (_hsl : (91 / 240) ≤ s) (_hsu : s ≤ (853 / 2240))
+    (_hal : (61 / 540) ≤ a) (_hau : a ≤ (31 / 270))
+    (_hpl : (439 / 30240) ≤ p) (_hpu : p ≤ (11 / 630))
+    (_hwl : (439 / 10080) ≤ w) (_hwu : w ≤ (11 / 210)) : False := by
+  have hpL : (439 / 30240) ≤ p := by linarith only [_hpl, H.mass_lower, _hsl, _hau]
+  have hpR : p ≤ (169 / 12096) := by
+    linarith only [_hpu, _hwu, H.span_lower, H.span_cutoff, _hsu, _hal]
+  linarith only [hpL, hpR]
+
+end Erdos361.Row22
