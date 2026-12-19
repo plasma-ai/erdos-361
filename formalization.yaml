@@ -192,7 +192,7 @@ sources:
     note: >-
       This research note reports a classification of subsequential limits
       on the interval [17/36, 19/36] and bounds covering further classes.
-  - title: "An asymptotic formula for sets avoiding a prescribed subset sum"
+  - title: "Erdős Problem #361 in Lean 4: Asymptotics for Sets Avoiding a Prescribed Subset Sum"
     authors: ["Zhong Zhuang", "Shisheng Li", "Haijiao Cai", "Xicheng Yang"]
     id: "https://github.com/dyzz/erdos-361/releases/tag/v1.0.0"
     type: "other"
@@ -202,6 +202,22 @@ sources:
       positive real cutoff. Its coefficient agrees with the one here.
       The term s/q(n) is provided by a proper prime power when q(n)
       is composite and bounded by the ramp for q(n) when q(n) is prime.
+  - title: "An asymptotic formula for subset sums avoiding a prescribed value, with an extremal theorem on finite abelian groups"
+    authors: ["Zhong Zhuang", "Shisheng Li", "Haijiao Cai", "Xicheng Yang"]
+    id: "arXiv:2612.28414v1"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Submitted 2026-12-17. The paper proves the first-order asymptotic
+      for every fixed c > 0. Its coefficient equals L_c(n), since both
+      are periodic in n and differ from f_c(n)/n by o(1). It proves the
+      uniform lower bound n·L_c(n) − 2 for all c > 0 and n ≥ 1. For
+      0 < c < 1 it gives the least period of L_c(n), the set of
+      subsequential limits and the limiting distribution of f_c(n)/n.
+      It solves the underlying extremal problem for every finite
+      abelian group. Its Question 2 asks whether f_c(n) − n·L_c(n) is
+      bounded for each fixed c. It is O_c(√n) by square_root_bound, and
+      it is unbounded at c = 12/25.
   - title: "Optimal representations by sumsets and subset sums"
     authors: ["Vsevolod F. Lev"]
     id: "https://doi.org/10.1006/jnth.1997.2012"
@@ -410,7 +426,7 @@ related_formalizations:
     note: >-
       The Lean release by Zhong Zhuang, Shisheng Li, Haijiao Cai and
       Xicheng Yang selects the first-order formula for all fixed c > 0.
-  - id: "https://github.com/daizisheng/erdos-361/blob/2f35df02900c07b2cadf7697d6a34383d18d592c/README.md"
+  - id: "https://github.com/daizisheng/erdos-361/blob/5b5bfaf57d3d5776b5a2466ebcf630b7050a56e2/README.md"
     relationship: "independent"
     note: >-
       The paper-based Lean proof also reports the uniform lower bound
@@ -601,8 +617,10 @@ review:
     definitions with the pinned Formal Conjectures statement.
     The incremental build passed on Lean 4.36.0. Comparator checked
     all fourteen targets against Challenge.lean, and Lean's default
-    kernel accepted the solution. The fourteen targets and the eleven
-    theorems in scripts/StatementCheck.lean depend only on propext,
+    kernel accepted the solution. con-ron from Lean 4.37.1 also
+    accepted all 245,702 declarations of the same solution export.
+    The fourteen targets and the eleven theorems in
+    scripts/StatementCheck.lean depend only on propext,
     Classical.choice and Quot.sound. Comparator ran on macOS with
     its Linux sandbox disabled. The macOS sandbox blocked network access.
     This self-assessment makes no claim of third-party review or

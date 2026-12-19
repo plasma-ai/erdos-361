@@ -4,9 +4,9 @@ This Lean 4 project concerns [Erdős Problem 361](https://www.erdosproblems.com/
 
 **For every fixed real `c > 0`, Lean proves an exact formula for `f_c(n)` for all sufficiently large `n`.** The [arithmetic tables](blueprint/counts.md) use floors, square roots, divisibility tests and exact comparisons with rational cutoffs. They require no search over subsets. For `0 < c < 1`, the proof gives no numerical threshold. For `c ≥ 1` the formula simplifies to `⌊cn⌋ − ⌈n/2⌉` for every positive `n`.
 
-**Verification.** After an incremental build on macOS, Comparator checked all fourteen targets and Lean's default kernel accepted the solution. The verification reported here covers that kernel alone. [Verification details](formalization.yaml#L593-L609)
+**Verification.** After an incremental build on macOS, Comparator checked all fourteen targets, and Lean's default kernel and con-ron accepted the solution. [Verification details](formalization.yaml#L609-L627)
 
-A separate finite search computes `f_c(n)` for every `n`, including those below the threshold. It takes the integer endpoint `⌊cn⌋` as input and can take exponential time. In Lean, taking the floor of an arbitrary real is noncomputable. At `n = 0` the empty subset sums to zero, so no set qualifies. The Lean definition gives `f_c(0) = 0` for this empty family.
+A separate finite search computes `f_c(n)` for every `n`, including those below the threshold. It takes the integer endpoint `⌊cn⌋` as input and can take exponential time. At `n = 0` the empty subset sums to zero, so no set qualifies, and the Lean definition gives `f_c(0) = 0`.
 
 How irregularly does the answer depend on `n`? For `0 < c < 1`, `f_c(n)/n` has no limit. Its subsequential limits are exactly the finitely many values of a periodic coefficient `L_c(n)`. For each `c` there is a positive integer `P` such that `gcd(n, P)` determines `L_c(n)`. For example, at `c = 1/3` the ratio tends to `1/6` along odd targets, to `1/9` along even targets not divisible by three, and to `1/12` along multiples of six.
 
@@ -39,21 +39,19 @@ f_c(n) = n · L_c(n) + R_c(n) + O_c(1).
 
 For `0 < c < 1/2` put `k = ⌊1/c⌋`. If `L_c(n) = c − 1/(k + 1)`, then `R_c(n) = √(2(1 − kc)n)`. In every other case, including `c ≥ 1/2`, `R_c(n) = 0`. The correction also vanishes at reciprocal cutoffs. Let `P` be the least positive integer for which `L_c(n)` depends only on `gcd(n, P)`. The correction either vanishes identically or occurs precisely at positive multiples of `P`.
 
-**The exact count.** For `0 < c < 1` put `s = min(c, 1 − c)`. Each row of the tables gives two counts, one at `s` and one at `1 − s`. For `c ≤ 1/2` use the left column with `M = ⌊sn⌋`. For `c > 1/2` use the right column with `N = ⌈sn⌉ − 1`, so `n − N − 1 = ⌊(1 − s)n⌋`. This difference matters when `sn` is an integer. The proof identifies the possible shapes of large sets that avoid `n`. For each shape it bounds the number of elements, including those outside the main construction. Explicit constructions attain the largest count.
-
-**The leading term.** Three families of sets determine the coefficient for `0 < s ≤ 1/2`. The first takes integers in a union of intervals. The second chooses a prime that does not divide `n` and sets a different lower cutoff in each residue class. The third takes multiples of a prime power that does not divide `n`. Each construction avoids `n` even if summands may repeat.
+**The leading term.** For `0 < c < 1` put `s = min(c, 1 − c)`. Three families of sets determine the coefficient for `0 < s ≤ 1/2`. The first takes integers in a union of intervals. The second chooses a prime that does not divide `n` and sets a different lower cutoff in each residue class. The third takes multiples of a prime power that does not divide `n`. Each construction avoids `n` even if summands may repeat.
 
 For each fixed `s`, only finitely many constructions need to be tested. Counting their elements gives a density for each construction, measured relative to `n`. The largest density gives `L_s(n)`. The divisibility tests determine which constructions are available. Pairing `x` with `n − x` gives `L_c(n) = c − 1/2 + L_{1−c}(n)` for `1/2 < c < 1`.
 
 ## Literature and scope
 
-Plasma AI makes no claim of priority. Erdős and Graham ask about positive integers strictly below `n/k`. We treat both that convention and the inclusive cutoff `⌊n/k⌋`. Alon proved that `f_{1/2}(n)/n → 1/6` along even targets. We use his argument with arithmetic progressions. [Erdős and Graham, p. 59](https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=55) · [Alon, Proposition 2.5](https://doi.org/10.1016/0022-314X(87)90061-8)
+Plasma AI makes no claim of priority. To our knowledge, the exact formula for general `c` is new. Erdős and Graham ask about positive integers strictly below `n/k`. We treat both that convention and the inclusive cutoff `⌊n/k⌋`. Alon proved that `f_{1/2}(n)/n → 1/6` along even targets. We use his argument with arithmetic progressions. [Erdős and Graham, p. 59](https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=55) · [Alon, Proposition 2.5](https://doi.org/10.1016/0022-314X(87)90061-8)
 
 Adenwalla gave constructions using intervals and multiples of a prime. StijnC gave the pairing argument for `c ≥ 1`, suggested taking multiples of the least prime power that does not divide `n` and proposed periodic dependence on `n`. For `c = 3/4`, StijnC gave examples using residue classes modulo 3 and 5. [Adenwalla](https://www.erdosproblems.com/forum/thread/361#post-962) · [StijnC](https://www.erdosproblems.com/forum/thread/361#post-964) · [Modulo 3](https://www.erdosproblems.com/forum/thread/361#post-966) · [Modulo 5](https://www.erdosproblems.com/forum/thread/361#post-1164)
 
 Kenta Kitamura proved `f_c(n) = Θ(n)` in Lean for every fixed `c > 0`. Principia Math, Beyer de Ryke and Matijasevick proved nonconvergence of `f_c(n)/n` for `0 < c < 1`. ChanTinPing reports both the lower and upper limits. [Kitamura](https://github.com/KitaKen1/erdos-361-asymptotic/tree/01376b8a64e4814a006ed1f44cbf270b2a3fbd37) · [Principia Math](https://github.com/antoshashakov/Principia-Math-Solutions/tree/6d61f02a0d19dccb6aa65289d189d4203a055f72/erdos361) · [Beyer de Ryke](https://drive.google.com/file/d/1ltZiJN3Z4CFcrjWuLHKrxjBtLqAvq4pA/view) · [Matijasevick](https://arxiv.org/abs/2611.17205v1) · [ChanTinPing](https://github.com/ChanTinPing/Erdos-361/blob/a38a1eef97dee85f04db2d99a90a4cf3857c71c7/README.md)
 
-[Zhuang, Li, Cai and Yang](https://github.com/dyzz/erdos-361/releases/tag/v1.0.0) formalized the first-order asymptotic for every fixed `c > 0` in Lean. The [Lean project hosted by `daizisheng`](https://github.com/daizisheng/erdos-361/blob/2f35df02900c07b2cadf7697d6a34383d18d592c/README.md) also reports the least period of the leading coefficient for `0 < c < 1` and the limiting distribution of `f_c(n)/n`.
+Independently, Zhuang, Li, Cai and Yang proved the first-order asymptotic for every fixed `c > 0` and, for `0 < c < 1`, the least period of `L_c(n)` and the subsequential limits and limiting distribution of `f_c(n)/n`, with Lean formalizations. Their Question 2 asks whether `f_c(n) − n · L_c(n)` is bounded. It is `O_c(√n)` by `square_root_bound`, and unbounded at `c = 12/25`. [Paper](https://arxiv.org/abs/2612.28414v1) · [Lean release](https://github.com/dyzz/erdos-361/releases/tag/v1.0.0) · [Lean project](https://github.com/daizisheng/erdos-361/blob/5b5bfaf57d3d5776b5a2466ebcf630b7050a56e2/README.md)
 
 Adam Henriksson's [preprint](https://github.com/adkn-ox/erdos-number-theory-preprints/blob/219df9cc8dd0cfd1461c825643b48ac1f3aa37dc/erdos-361/Erdos-361-forbidden-subset-sums.pdf) gives a finite recurrence and states that a table indexed by `gcd(n, Q)` approximates `f_c(n)/n` to any prescribed accuracy for all sufficiently large `n`. Our proof gives computable bounds for the period and threshold of this approximation.
 
@@ -65,11 +63,7 @@ Our upper bound for the leading term at reciprocal cutoffs follows the method of
 
 `Challenge.lean` imports only Mathlib. It states fourteen comparison targets with deliberate `sorry` placeholders and proves the helper `exists_nondivisor` directly. `Solution.lean` imports the proof development and proves all fourteen targets. `comparator.json` selects them for [Comparator](https://github.com/leanprover/comparator) and allows `propext`, `Quot.sound` and `Classical.choice`.
 
-The opening table lists six of the fourteen targets in the `Erdos361` namespace. The remaining eight describe the leading term and its approximation.
-
-- `leading_term` gives the coefficient for every positive real cutoff. `reciprocal_leading_term` and `strict_reciprocal_leading_term` give it for both endpoint conventions at `1/k`.
-- `gcd_table_approximation` and `real_gcd_table_approximation` approximate `f_c(n)/n` to any prescribed accuracy for sufficiently large `n` using a rational table indexed by `gcd(n, Q)`. `limiting_profile` identifies the unique profile that admits these uniform approximations and agrees asymptotically with `f_c(n)/n`.
-- `computed_gcd_table_approximation` and `computed_real_gcd_table_approximation` give an algorithm for computing the table and its threshold. For a positive rational tolerance `ε`, a positive rational approximation to `c` within `ε/3` suffices. The threshold applies only to this approximation result.
+The opening table lists six of the fourteen targets in the `Erdos361` namespace. The remaining eight give the leading term for every `c > 0` and for both conventions at `1/k`, rational tables indexed by `gcd(n, Q)` that approximate `f_c(n)/n` to any prescribed accuracy for sufficiently large `n`, the unique limiting profile, and an algorithm for such a table and its threshold. For a positive rational tolerance `ε`, a positive rational approximation to `c` within `ε/3` suffices as input. The computed threshold applies only to the table approximation.
 
 `scripts/StatementCheck.lean` reproduces the definitions from [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/3fa745850e48108a793e2fd06e1e5560650a1a50/FormalConjectures/ErdosProblems/361.lean) and proves that `subsetSumAvoidanceNumber c n` equals `maximumSizeReal c n`. Its theorem `StatementCheck.erdos_361` applies `all_targets` to recover the entire function by finite search. The least gcd period, the full set of subsequential limits and the period test for the square-root correction lie outside the fourteen targets. The script checks the first two separately.
 
@@ -98,12 +92,7 @@ lake env lean scripts/StatementCheck.lean
 
 The full build includes `Challenge` and therefore reports fourteen intentional `sorry` warnings. To build only the solution and its dependencies, run `lake build Solution`. On machines with limited memory, use `LEAN_NUM_THREADS=1 lake build`.
 
-The `scripts/` directory includes three checks from the [Palomar template](https://github.com/PalomarRegistry/PalomarTemplate). `check-lean-sources.py` checks module headers and the 10,000-line limit, and `validate-formalization.rb` checks `formalization.yaml`.
-
-- **Local comparison.** On Linux with `bwrap`, run `bash scripts/verify-comparator.sh`. The template script runs Comparator with the Lean toolchain's NanoDa and con-ron as external kernels.
-- **Hosted comparison.** A maintainer or authorized contributor can start the [Palomar preflight](.github/workflows/palomar.yaml) manually. Under the [pinned verification policy](https://github.com/PalomarRegistry/PalomarSubmission/blob/371b10270cd842146ac1d535cfa756092da526ff/README.md#L281-L309), Lean checks the proof through Comparator. The workflow then checks the same solution export with con-ron. If con-ron cannot decide, con-leche takes over. If neither decides, verification stops. NanoDa runs as an advisory check. Recognized NanoDa capacity or resource limits produce warnings. Other NanoDa failures count as rejections. A rejection by any kernel blocks acceptance.
-
-A manual run with Lean and NanoDa alone cannot establish the hosted result.
+The `scripts/` directory includes three checks from the [Palomar template](https://github.com/PalomarRegistry/PalomarTemplate). `check-lean-sources.py` checks module headers and the 10,000-line limit, `validate-formalization.rb` checks `formalization.yaml`, and `verify-comparator.sh` runs Comparator with the Lean toolchain's NanoDa and con-ron on Linux with `bwrap`.
 
 ## Citation
 
