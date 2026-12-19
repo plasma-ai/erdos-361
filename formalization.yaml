@@ -339,8 +339,7 @@ sources:
     note: >-
       The blueprint explains the proof of the exact maximum and the
       bounded remainder. The arithmetic tables in blueprint/counts.md
-      give the counts for the two cutoffs. Plasma AI makes no claim
-      of priority.
+      give the counts for the two cutoffs.
   - title: "Exact values for forbidden subset sums"
     authors: ["Plasma AI"]
     id: "https://github.com/plasma-ai/erdos-361"
