@@ -26,8 +26,8 @@ done
 
 # Register both external kernels in a temporary copy of comparator.json.
 # Palomar rejects `external_kernels` in a submission and ignores `enable_nanoda`.
-# Its hosted workflow runs the independent checks separately, with con-leche
-# as a fallback for con-ron and NanoDa as an advisory check.
+# Its hosted workflow runs the independent checks separately: con-ron, retried
+# once after a resource limit, and NanoDa as an advisory check.
 config=$(mktemp "${TMPDIR:-/tmp}/palomar-comparator.XXXXXX")
 trap 'rm -f "$config"' EXIT
 python3 - comparator.json "$config" "$prefix" <<'PY'
