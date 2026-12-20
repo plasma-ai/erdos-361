@@ -10,7 +10,7 @@ The [arithmetic tables](counts.md) give the counts for both cutoffs.
 Each section names the Lean modules and declarations it describes
 and summarizes the case analyses and finite certificates. The Lean development
 is the proof of record. Plasma AI developed the arguments and wrote the Lean
-formalization and this document with AI agents, building on the work credited
+formalization and this document with AI agents, using the earlier work credited
 below. [The metadata](../formalization.yaml) records the known models and tools.
 
 **Conventions.** For $c>0$ and $n\ge1$, $f_c(n)$ is the largest size of a set
