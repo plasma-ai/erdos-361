@@ -4,9 +4,9 @@ This Lean 4 project concerns [Erdős Problem 361](https://www.erdosproblems.com/
 
 **For every fixed real `c > 0`, Lean proves an exact formula for `f_c(n)` for all sufficiently large `n`.** The [arithmetic tables](blueprint/counts.md) use floors, square roots, divisibility tests and exact comparisons with rational cutoffs. They require no search over subsets. For `0 < c < 1`, the proof gives no numerical threshold. For `c ≥ 1` the formula simplifies to `⌊cn⌋ − ⌈n/2⌉` for every positive `n`.
 
-The proof is Plasma AI's, building on the earlier work credited below. To our knowledge, the exact formula for general `c` is new. Our proof is independent of the work of Zhuang, Li, Cai and Yang on the leading term.
+Plasma AI proved the exact formula for general `c`, which to our knowledge is new. The proof uses the earlier work credited below and is independent of the work of Zhuang, Li, Cai and Yang on the leading term.
 
-**Verification.** After an incremental build on macOS, Comparator checked all fourteen targets, and Lean's default kernel and con-ron accepted the solution. [Verification details](formalization.yaml#L609-L627)
+**Verification.** After an incremental build on macOS, Comparator checked all fourteen targets, and Lean's default kernel and con-ron accepted the solution. [Verification details](formalization.yaml#L608-L626)
 
 A separate finite search computes `f_c(n)` for every `n`, including those below the threshold. It takes the integer endpoint `⌊cn⌋` as input and can take exponential time. At `n = 0` the empty subset sums to zero, so no set qualifies, and the Lean definition gives `f_c(0) = 0`.
 
